@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conceptos Básicos de Proxmox VE — Explicados Fácil</title>
+  <meta name="description" content="Aprende qué es una máquina virtual, qué es un contenedor LXC y cómo funciona Proxmox VE en palabras sencillas.">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖥️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navegación Superior -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">PVE</span>
+        <span class="brand-text">Guía <strong>Proxmox</strong></span>
+      </a>
+
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link">Inicio</a>
+        <a href="instalacion.html" class="nav-link">1. Instalación</a>
+        <a href="post-instalacion.html" class="nav-link">2. Post-Instalación</a>
+        <a href="conceptos.html" class="nav-link active">3. Conceptos Básicos</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="themeToggle" class="theme-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <span class="theme-icon">🌙</span>
+        </button>
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer" class="btn btn-github">
+          GitHub
+        </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
+          ☰
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <div class="doc-layout container">
+    
+    <!-- Barra Lateral -->
+    <aside class="doc-sidebar">
+      <div class="sidebar-sticky">
+        <h4 class="sidebar-title">Temas Clave</h4>
+        <nav class="sidebar-nav">
+          <a href="#que-es-nodo" class="sidebar-link active">1. ¿Qué es un Nodo?</a>
+          <a href="#vm-vs-lxc" class="sidebar-link">2. VM vs Contenedor</a>
+          <a href="#almacenamiento" class="sidebar-link">3. Almacenamiento</a>
+          <a href="#red-facil" class="sidebar-link">4. Red y vmbr0</a>
+          <a href="#preguntas-frecuentes" class="sidebar-link">5. Preguntas Frecuentes</a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="doc-main">
+      
+      <div class="doc-header">
+        <div class="breadcrumb">
+          <a href="index.html">Inicio</a> &gt; <span>3. Conceptos Básicos</span>
+        </div>
+        <h1>Conceptos Básicos de Proxmox VE</h1>
+        <p class="lead-text">
+          No necesitas ser ingeniero para entender Proxmox. Aquí te explicamos los conceptos fundamentales en palabras comunes para que sepas qué estás haciendo.
+        </p>
+      </div>
+
+      <!-- Tema 1: ¿Qué es un Nodo? -->
+      <section id="que-es-nodo" class="step-card">
+        <div class="step-header">
+          <span class="step-number">1</span>
+          <div>
+            <h2>¿Qué es un "Nodo" en Proxmox?</h2>
+            <span class="badge badge-step">Concepto básico</span>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>
+            En Proxmox, la palabra <strong>"Nodo" (Node)</strong> es simplemente el nombre que se le da a <strong>tu computador físico</strong>.
+          </p>
+          <div class="detail-block">
+            <p>
+              Por ejemplo, en nuestras fotos el nodo se llama <code>srv</code>. Si tuvieras 3 computadores diferentes con Proxmox conectados entre sí, tendrías un "Cluster" con 3 nodos. Pero si solo tienes un equipo en tu casa, ese único equipo es tu nodo principal.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tema 2: Máquina Virtual vs Contenedor -->
+      <section id="vm-vs-lxc" class="step-card">
+        <div class="step-header">
+          <span class="step-number">2</span>
+          <div>
+            <h2>Máquina Virtual (VM) vs Contenedor (LXC)</h2>
+            <span class="badge badge-step">La gran diferencia</span>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>
+            Proxmox te permite crear dos cosas: <strong>Máquinas Virtuales (QEMU/KVM)</strong> y <strong>Contenedores (LXC)</strong>. ¿Cuál es la diferencia?
+          </p>
+
+          <div class="table-responsive mt-3">
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Característica</th>
+                  <th>Máquina Virtual (VM) 💻</th>
+                  <th>Contenedor (LXC) 📦</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>¿Qué es?</strong></td>
+                  <td>Un computador completo simulado por software.</td>
+                  <td>Un sistema Linux ligero que comparte el motor de Proxmox.</td>
+                </tr>
+                <tr>
+                  <td><strong>¿Qué sistemas puede correr?</strong></td>
+                  <td><strong>Cualquiera:</strong> Windows 10/11, Ubuntu, macOS, etc.</td>
+                  <td><strong>Solo Linux:</strong> Debian, Ubuntu Server, Alpine, etc.</td>
+                </tr>
+                <tr>
+                  <td><strong>Consumo de memoria RAM</strong></td>
+                  <td>Mayor (cada VM necesita su propia memoria reservada).</td>
+                  <td>Mínimo (solo gasta los megabytes exactos que usa).</td>
+                </tr>
+                <tr>
+                  <td><strong>Velocidad de arranque</strong></td>
+                  <td>Tarda entre 20 a 40 segundos en encender.</td>
+                  <td>Arranca en <strong>1 o 2 segundos</strong>.</td>
+                </tr>
+                <tr>
+                  <td><strong>¿Cuándo usarlo?</strong></td>
+                  <td>Cuando necesitas instalar Windows o probar sistemas completos.</td>
+                  <td>Para servicios web, Docker, Pi-hole, bases de datos o servidores livianos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tema 3: Almacenamiento -->
+      <section id="almacenamiento" class="step-card">
+        <div class="step-header">
+          <span class="step-number">3</span>
+          <div>
+            <h2>¿Dónde se guardan las cosas en Proxmox?</h2>
+            <span class="badge badge-step">Almacenamiento explicado fácil</span>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>
+            Cuando instalas Proxmox en tu disco duro, notarás que en el panel izquierdo aparecen dos elementos de almacenamiento:
+          </p>
+
+          <div class="example-comparison-grid mt-3">
+            <div class="example-box">
+              <span class="example-tag tag-photo">📁 Almacenamiento "local"</span>
+              <p>Es una carpeta para guardar archivos sueltos:</p>
+              <ul>
+                <li>Imágenes ISO de instalación (ej. <code>ubuntu-server.iso</code> o <code>windows.iso</code>).</li>
+                <li>Plantillas de contenedores Linux.</li>
+                <li>Copias de seguridad (backups).</li>
+              </ul>
+            </div>
+
+            <div class="example-box">
+              <span class="example-tag tag-home">💾 Almacenamiento "local-lvm"</span>
+              <p>Es el espacio dedicado exclusivamente para los discos virtuales:</p>
+              <ul>
+                <li>Aquí se guardan los "discos duros virtuales" de cada máquina virtual y contenedor que vayas creando.</li>
+                <li>Es más rápido y permite sacar fotos instantáneas (snapshots) de tus máquinas.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tema 4: Red y vmbr0 -->
+      <section id="red-facil" class="step-card">
+        <div class="step-header">
+          <span class="step-number">4</span>
+          <div>
+            <h2>¿Cómo se conectan a Internet las Máquinas Virtuales?</h2>
+            <span class="badge badge-step">El puente virtual (vmbr0)</span>
+          </div>
+        </div>
+        <div class="step-body">
+          <p>
+            En la configuración de red de Proxmox verás algo llamado <strong><code>vmbr0</code></strong> (Linux Bridge).
+          </p>
+          <div class="detail-block">
+            <h4>Imagina que es una regleta o switch virtual:</h4>
+            <p>
+              Tu computador físico tiene un cable de red conectado al router de tu casa. Proxmox crea una "regleta de red virtual" (llamada <code>vmbr0</code>) conectada a ese cable físico. 
+            </p>
+            <p>
+              Cada vez que creas una máquina virtual nueva, se enchufa a esa regleta virtual. De esa forma, tu router de casa le asigna una IP propia a cada máquina virtual, tal como si tuvieras varios computadores reales conectados por cable.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tema 5: Preguntas Frecuentes -->
+      <section id="preguntas-frecuentes" class="step-card">
+        <div class="step-header">
+          <span class="step-number">5</span>
+          <div>
+            <h2>Preguntas Frecuentes</h2>
+            <span class="badge badge-step">Respuestas directas</span>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="detail-block">
+            <h4>¿Puedo apagar la pantalla y el teclado del computador servidor?</h4>
+            <p><strong>Sí, totalmente.</strong> Una vez instalado Proxmox y reiniciado, puedes desconectarle el monitor y el teclado. El servidor se administra al 100% desde tu portátil u otro equipo a través de la red.</p>
+          </div>
+
+          <div class="detail-block">
+            <h4>¿Proxmox cuesta dinero?</h4>
+            <p><strong>No.</strong> Proxmox VE es software libre y completamente gratuito. Existe una suscripción empresarial de pago para soporte técnico oficial de empresa, pero para uso personal, laboratorios, aprendizaje y proyectos es 100% gratis.</p>
+          </div>
+
+          <div class="detail-block">
+            <h4>¿Qué pasa si se va la luz?</h4>
+            <p>Cuando el computador vuelva a encender, Proxmox arrancará automáticamente. Además, puedes configurar tus máquinas virtuales para que se enciendan solas al arrancar el servidor.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navegación final -->
+      <div class="next-step-box">
+        <div>
+          <h3>¿Quieres empezar a instalar?</h3>
+          <p>Revisa la guía paso a paso desde el primer minuto con fotos reales.</p>
+        </div>
+        <a href="instalacion.html" class="btn btn-primary btn-lg">
+          Ir a la Guía de Instalación →
+        </a>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Pie de Página -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>Guía abierta y gratuita de Proxmox VE — Diseñada para aprender fácil y sin enredos.</p>
+      <p class="footer-links">
+        <a href="index.html">Inicio</a> •
+        <a href="instalacion.html">Instalación</a> •
+        <a href="post-instalacion.html">Post-Instalación</a> •
+        <a href="conceptos.html">Conceptos</a> •
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,371 +1,198 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Proxmox VE 8.2.2 — Manual Técnico de Infraestructura & Arquitectura</title>
-  <meta name="description" content="Manual técnico oficial para la instalación bare-metal, post-configuración y arquitectura de sistemas del hipervisor Proxmox VE 8.2.2 bajo normas ISO/IEC/IEEE 29148 e IEEE 42010.">
+  <title>Guía Fácil de Proxmox VE — Aprende a Instalar tu Servidor</title>
+  <meta name="description" content="Guía práctica, visual y sencilla para instalar y configurar Proxmox Virtual Environment desde cero. Sin tecnicismos innecesarios.">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e57000'/><path d='M25 50 L50 25 L75 50 L50 75 Z' fill='%23ffffff'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖥️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- =========================================================================
-       Encabezado Principal y Barra de Navegación
-       ========================================================================= -->
+  <!-- Navegación Superior -->
   <header class="site-header">
-    <div class="header-container">
-      <a href="index.html" class="brand-wrapper" aria-label="Ir a inicio">
-        <div class="brand-logo-icon">PVE</div>
-        <div class="brand-info">
-          <span class="brand-title">PROXMOX VE // DOCS</span>
-          <span class="brand-subtitle">
-            INFRAESTRUCTURA CPIC <span class="brand-badge">v8.2.2</span>
-          </span>
-        </div>
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">PVE</span>
+        <span class="brand-text">Guía <strong>Proxmox</strong></span>
       </a>
 
-      <!-- Botón Menú Móvil -->
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú de navegación" aria-expanded="false">
-        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-
-      <!-- Enlaces de Navegación -->
-      <nav>
-        <ul class="nav-links" id="navLinks">
-          <li><a href="index.html" class="nav-link active">Inicio</a></li>
-          <li><a href="instalacion.html" class="nav-link">1. Instalación Bare-Metal</a></li>
-          <li><a href="post-instalacion.html" class="nav-link">2. Post-Instalación</a></li>
-          <li><a href="arquitectura.html" class="nav-link">3. Arquitectura IEEE 42010</a></li>
-        </ul>
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link active">Inicio</a>
+        <a href="instalacion.html" class="nav-link">1. Instalación</a>
+        <a href="post-instalacion.html" class="nav-link">2. Post-Instalación</a>
+        <a href="conceptos.html" class="nav-link">3. Conceptos Básicos</a>
       </nav>
 
-      <!-- Acciones de Encabezado -->
       <div class="header-actions">
-        <button class="btn-icon" id="themeToggle" aria-label="Cambiar tema">
-          <!-- El icono se inserta vía JavaScript -->
+        <button id="themeToggle" class="theme-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <span class="theme-icon">🌙</span>
         </button>
-        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer" class="btn-github" aria-label="Repositorio en GitHub">
-          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-          </svg>
-          <span>GitHub</span>
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer" class="btn btn-github">
+          GitHub
         </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
+          ☰
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- =========================================================================
-       Hero Section de Alto Impacto
-       ========================================================================= -->
-  <section class="hero-section">
-    <div class="hero-tag">
-      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-      </svg>
-      Documentación Técnica de Infraestructura — ISO/IEC/IEEE 29148 & 42010
-    </div>
+  <!-- Hero Principal -->
+  <main>
+    <section class="hero-section">
+      <div class="container hero-content">
+        <div class="pill-badge">✨ Manual Práctico y 100% Visual</div>
+        <h1 class="hero-title">Aprende a Instalar Proxmox VE <span class="highlight">Paso a Paso</span></h1>
+        <p class="hero-subtitle">
+          Una guía amigable, pensada para que cualquier persona pueda convertir un computador en un servidor de virtualización. Cero complicaciones, explicaciones claras y fotos de cada pantalla.
+        </p>
 
-    <h1 class="hero-title">
-      Hipervisor Empresarial <br>
-      <span class="text-gradient">Proxmox VE 8.2.2</span>
-    </h1>
+        <div class="hero-buttons">
+          <a href="instalacion.html" class="btn btn-primary btn-lg">
+            Comenzar la Instalación Paso a Paso →
+          </a>
+          <a href="post-instalacion.html" class="btn btn-secondary btn-lg">
+            Ver Primeros Pasos (Post-Instalación)
+          </a>
+        </div>
+      </div>
+    </section>
 
-    <p class="hero-description">
-      Manual técnico exhaustivo para el aprovisionamiento bare-metal, post-instalación asistida para nodo standalone y especificación de arquitectura física, lógica, de red y de seguridad del nodo corporativo <code>srv</code>.
-    </p>
-
-    <div class="hero-cta-group">
-      <a href="instalacion.html" class="btn btn-primary">
-        <span>Comenzar Instalación</span>
-        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </a>
-      <a href="post-instalacion.html" class="btn btn-secondary">
-        <span>Post-Instalación & Optimización</span>
-      </a>
-      <a href="arquitectura.html" class="btn btn-secondary">
-        <span>Vistas Arquitectura IEEE 42010</span>
-      </a>
-    </div>
-
-    <!-- =========================================================================
-         Ficha Técnica Consolidada del Nodo Activo (srv)
-         ========================================================================= -->
-    <div class="node-spec-card">
-      <div class="node-card-header">
+    <!-- ¿Qué es Proxmox? (Explicado para principiantes) -->
+    <section class="section container">
+      <div class="info-card-intro">
+        <div class="intro-icon">💡</div>
         <div>
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.2rem;">
-            Ficha Técnica del Nodo Activo
-          </h2>
-          <p style="font-size: 0.85rem; color: var(--text-secondary);">
-            Parámetros de despliegue nominal y direccionamiento en el Datacenter
+          <h2>¿Qué es Proxmox VE en palabras simples?</h2>
+          <p>
+            Imagina que tienes un computador viejo o nuevo y quieres sacarle el máximo provecho. Normalmente solo puedes usar un sistema operativo (como Windows o Linux) a la vez. 
+          </p>
+          <p>
+            <strong>Proxmox Virtual Environment (PVE)</strong> es un sistema que instalas directamente en tu equipo para convertirlo en un "servidor anfitrión". A partir de ese momento, no necesitas monitor ni teclado pegados a ese equipo: te conectas desde el navegador de tu portátil o celular y puedes crear <strong>computadores virtuales</strong> dentro de él (para probar programas, tener tus propias páginas web, servidores de juegos o laboratorios de estudio).
           </p>
         </div>
-        <div class="node-status-badge">
-          <span class="status-dot-pulse"></span>
-          <span>NODO EN LÍNEA: srv</span>
+      </div>
+    </section>
+
+    <!-- Secciones de la Guía -->
+    <section class="section container">
+      <h2 class="section-title text-center">¿Qué encontrarás en esta guía?</h2>
+      <p class="section-subtitle text-center">Hemos dividido todo el proceso en 3 etapas muy sencillas de seguir:</p>
+
+      <div class="cards-grid">
+        <!-- Tarjeta 1: Instalación -->
+        <div class="feature-card">
+          <div class="step-number-badge">1</div>
+          <div class="card-icon">💻</div>
+          <h3>Instalación Paso a Paso</h3>
+          <p>
+            Te guiamos desde que enciendes el equipo con el instalador hasta que termina el proceso. Cada pantalla tiene su foto real y la explicación de qué botón presionar.
+          </p>
+          <ul class="feature-list">
+            <li>Aceptar la licencia fácilmente</li>
+            <li>Elegir el disco correcto sin borrar datos por error</li>
+            <li>Configurar tu país y teclado</li>
+            <li>Poner nombre e IP a tu servidor</li>
+          </ul>
+          <a href="instalacion.html" class="card-link">Ir a la Instalación →</a>
+        </div>
+
+        <!-- Tarjeta 2: Post-Instalación -->
+        <div class="feature-card">
+          <div class="step-number-badge">2</div>
+          <div class="card-icon">⚙️</div>
+          <h3>Primeros Pasos y Ajustes</h3>
+          <p>
+            Una vez instalado, te mostramos cómo entrar desde tu navegador web, actualizar el sistema y dejarlo listo para usar de forma gratuita.
+          </p>
+          <ul class="feature-list">
+            <li>Cómo abrir el panel en tu navegador</li>
+            <li>Qué hacer con el aviso de seguridad inicial</li>
+            <li>Activar actualizaciones gratuitas con un comando</li>
+            <li>Quitar el mensaje de suscripción comercial</li>
+          </ul>
+          <a href="post-instalacion.html" class="card-link">Ir a Post-Instalación →</a>
+        </div>
+
+        <!-- Tarjeta 3: Conceptos Básicos -->
+        <div class="feature-card">
+          <div class="step-number-badge">3</div>
+          <div class="card-icon">📚</div>
+          <h3>Conceptos Básicos</h3>
+          <p>
+            Aprende qué es una Máquina Virtual (VM) y qué es un Contenedor (LXC), cuándo usar cada uno y cómo organizar tu servidor sin perderte.
+          </p>
+          <ul class="feature-list">
+            <li>Diferencia entre VM y Contenedor</li>
+            <li>Cómo funciona la red en Proxmox</li>
+            <li>Consejos de seguridad para principiantes</li>
+          </ul>
+          <a href="conceptos.html" class="card-link">Ver Conceptos Básicos →</a>
         </div>
       </div>
+    </section>
 
-      <div class="specs-grid">
-        <div class="spec-item">
-          <div class="spec-label">Identidad / FQDN</div>
-          <div class="spec-value">srv.adso.cpic</div>
-          <div class="spec-detail">Hostname: <code>srv</code> (Realm PAM)</div>
+    <!-- Cuadro Universal: Cómo entender los ejemplos de las fotos -->
+    <section class="section container">
+      <div class="universal-note-box">
+        <div class="note-header">
+          <span class="note-icon">ℹ️</span>
+          <h3>Importante: Los datos de las fotos son ejemplos universales</h3>
         </div>
-
-        <div class="spec-item">
-          <div class="spec-label">IP de Gestión</div>
-          <div class="spec-value" style="color: var(--pve-orange);">10.2.0.208/23</div>
-          <div class="spec-detail">Máscara: <code>255.255.254.0</code></div>
-        </div>
-
-        <div class="spec-item">
-          <div class="spec-label">Gateway & DNS</div>
-          <div class="spec-value">10.2.0.1</div>
-          <div class="spec-detail">DNS Primario: <code>190.90.90.90</code></div>
-        </div>
-
-        <div class="spec-item">
-          <div class="spec-label">Controlador de Red</div>
-          <div class="spec-value">nic1 (Intel)</div>
-          <div class="spec-detail">MAC: <code>5c:ba:2c:47:a8:a9</code> (Driver <code>i40e</code>)</div>
-        </div>
-
-        <div class="spec-item">
-          <div class="spec-label">Almacenamiento Físico</div>
-          <div class="spec-value">2x 1 TB Enterprise</div>
-          <div class="spec-detail">Modelo: <code>MM1000GFJTE</code> (sda / sdb)</div>
-        </div>
-
-        <div class="spec-item">
-          <div class="spec-label">Sistema Operativo</div>
-          <div class="spec-value">PVE 8.2.2</div>
-          <div class="spec-detail">Debian 12 Bookworm (Kernel 6.8 PVE)</div>
-        </div>
-
-        <div class="spec-item">
-          <div class="spec-label">Consola Web GUI</div>
-          <div class="spec-value" style="font-size: 0.95rem;">
-            <a href="https://10.2.0.208:8006/" target="_blank" rel="noopener" style="color: var(--pve-cyan);">https://10.2.0.208:8006/</a>
+        <p>
+          Las capturas de pantalla de esta guía fueron tomadas de un servidor real durante una práctica. Por eso verás datos como:
+        </p>
+        <div class="example-comparison-grid">
+          <div class="example-box">
+            <span class="example-tag tag-photo">Lo que ves en las fotos</span>
+            <ul>
+              <li><strong>Nombre del servidor:</strong> <code>srv.adso.cpic</code></li>
+              <li><strong>Dirección IP:</strong> <code>10.2.0.208</code></li>
+              <li><strong>Puerta de enlace (Router):</strong> <code>10.2.0.1</code></li>
+              <li><strong>Disco:</strong> <code>/dev/sda</code> (1000 GB)</li>
+            </ul>
           </div>
-          <div class="spec-detail">Puerto <code>8006/tcp</code> (TLS Seguro)</div>
+          <div class="example-box">
+            <span class="example-tag tag-home">Lo que puedes poner tú (Casa u Oficina)</span>
+            <ul>
+              <li><strong>Nombre del servidor:</strong> <code>servidor.casa</code> o <code>mi-servidor.local</code></li>
+              <li><strong>Dirección IP:</strong> La de tu red, ej. <code>192.168.1.50</code> o <code>192.168.0.200</code></li>
+              <li><strong>Puerta de enlace (Router):</strong> <code>192.168.1.1</code> o <code>192.168.0.1</code></li>
+              <li><strong>Disco:</strong> El disco duro o SSD que le dediques a tu servidor</li>
+            </ul>
+          </div>
         </div>
-
-        <div class="spec-item">
-          <div class="spec-label">Modo Operativo</div>
-          <div class="spec-value" style="color: var(--pve-emerald);">Standalone</div>
-          <div class="spec-detail">HA y Corosync suprimidos para nodo único</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       Cuadrícula de Módulos del Manual
-       ========================================================================= -->
-  <section class="modules-section">
-    <div class="section-heading-wrap">
-      <div class="section-eyebrow">Estructura Modular</div>
-      <h2 class="section-title">Contenido del Manual Técnico</h2>
-    </div>
-
-    <div class="modules-grid">
-      <!-- Módulo 1 -->
-      <article class="module-card">
-        <div class="module-icon-wrap">
-          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
-            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
-            <line x1="6" y1="6" x2="6.01" y2="6"></line>
-            <line x1="6" y1="18" x2="6.01" y2="18"></line>
-          </svg>
-        </div>
-        <div class="badge badge-orange" style="width: fit-content; margin-bottom: 0.75rem;">Módulo 1 — Despliegue</div>
-        <h3 class="module-card-title">Instalación Bare-Metal</h3>
-        <p class="module-card-desc">
-          Procedimiento operativo paso a paso asistido por la consola gráfica UEFI desde el chasis físico hasta la pantalla de bienvenida de Proxmox VE.
+        <p class="note-footer-text">
+          En cada paso te explicamos qué significa cada campo para que lo adaptes a tu red sin ninguna duda.
         </p>
-        <ul class="module-feature-list">
-          <li><strong>Módulo 0: Creación USB Boot</strong> (Omitido temporalmente)</li>
-          <li>Aceptación de Licencia EULA (GNU AGPLv3)</li>
-          <li>Particionado GPT y formato <code>ext4</code> en <code>/dev/sda</code></li>
-          <li>Configuración de red estática <code>/23</code> en puerto <code>nic1</code></li>
-          <li>Extracción de paquetes base y primer reinicio</li>
-        </ul>
-        <a href="instalacion.html" class="btn btn-primary" style="margin-top: auto;">
-          <span>Explorar Instalación (8 Pasos)</span>
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </a>
-      </article>
-
-      <!-- Módulo 2 -->
-      <article class="module-card">
-        <div class="module-icon-wrap">
-          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <polyline points="4 17 10 11 4 5"></polyline>
-            <line x1="12" y1="19" x2="20" y2="19"></line>
-          </svg>
-        </div>
-        <div class="badge badge-cyan" style="width: fit-content; margin-bottom: 0.75rem;">Módulo 2 — Optimización</div>
-        <h3 class="module-card-title">Post-Instalación & Scripts</h3>
-        <p class="module-card-desc">
-          Saneamiento de repositorios APT, migración a sintaxis deb822, activación de canales comunitarios y supresión de sobrecargas de clúster.
-        </p>
-        <ul class="module-feature-list">
-          <li>Primer acceso a la consola Web GUI en puerto <code>8006/tcp</code></li>
-          <li>Ejecución de Proxmox VE Helper-Scripts (Community)</li>
-          <li>Migración a archivos modulares <code>deb822</code> (Debian 12)</li>
-          <li>Activación de repositorio <code>pve-no-subscription</code></li>
-          <li>Supresión de Subscription Nag y demonios HA/Corosync</li>
-        </ul>
-        <a href="post-instalacion.html" class="btn btn-secondary" style="margin-top: auto;">
-          <span>Ver Post-Instalación (6 Fases)</span>
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </a>
-      </article>
-
-      <!-- Módulo 3 -->
-      <article class="module-card">
-        <div class="module-icon-wrap">
-          <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <circle cx="18" cy="5" r="3"></circle>
-            <circle cx="6" cy="12" r="3"></circle>
-            <circle cx="18" cy="19" r="3"></circle>
-            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-          </svg>
-        </div>
-        <div class="badge badge-emerald" style="width: fit-content; margin-bottom: 0.75rem;">Módulo 3 — Estándar IEEE 42010</div>
-        <h3 class="module-card-title">Arquitectura de Sistemas</h3>
-        <p class="module-card-desc">
-          Descripción formal de arquitectura basada en vistas IEEE 42010: Física, Lógica (QEMU/KVM y LXC), Red (Linux Bridge vmbr0) y Seguridad.
-        </p>
-        <ul class="module-feature-list">
-          <li>Matriz de Stakeholders y Concerns arquitectónicos</li>
-          <li>Diagramas interactivos de flujo y buses en Mermaid</li>
-          <li>Configuración canónica de <code>/etc/network/interfaces</code></li>
-          <li>Matriz de puertos y modelo de autenticación PAM/PVE</li>
-          <li>Registros de Decisiones de Arquitectura (ADR-01 a 03)</li>
-        </ul>
-        <a href="arquitectura.html" class="btn btn-secondary" style="margin-top: auto;">
-          <span>Consultar Arquitectura IEEE</span>
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </a>
-      </article>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       Marco Normativo y Cumplimiento de Estándares
-       ========================================================================= -->
-  <section style="max-width: var(--max-content-width); margin: 0 auto 5rem; padding: 0 1.5rem;">
-    <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 2.5rem;">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem;">
-        <div>
-          <span class="badge badge-cyan" style="margin-bottom: 0.5rem;">Marco de Aseguramiento de Calidad</span>
-          <h3 style="font-size: 1.6rem; font-weight: 800; color: var(--text-primary);">Alineación con Estándares Internacionales</h3>
-        </div>
-        <div style="display: flex; gap: 0.75rem;">
-          <span class="badge badge-orange">ISO/IEC/IEEE 29148</span>
-          <span class="badge badge-emerald">IEEE 42010:2022</span>
-          <span class="badge badge-amber">IEEE 830-1998</span>
-        </div>
       </div>
+    </section>
 
-      <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.5rem;">
-        Todo el contenido de este manual ha sido estructurado siguiendo rigurosos lineamientos de ingeniería de requerimientos y arquitectura de sistemas. Los requerimientos de instalación y post-configuración poseen identificadores unívocos (<code>REQ-INST-*</code> y <code>REQ-POST-*</code>) con matrices de trazabilidad y criterios de aceptación verificables. Las decisiones de diseño se encuentran sustentadas mediante registros formales ADR.
-      </p>
+    <!-- Llamado final a la acción -->
+    <section class="section container text-center cta-bottom-section">
+      <h2>¿Listo para empezar?</h2>
+      <p class="section-subtitle">No necesitas ser un experto. Solo sigue cada paso con calma.</p>
+      <a href="instalacion.html" class="btn btn-primary btn-lg">
+        Iniciar con el Paso 1: Instalación →
+      </a>
+    </section>
+  </main>
 
-      <div class="table-responsive">
-        <table class="tech-table">
-          <thead>
-            <tr>
-              <th>Estándar</th>
-              <th>Denominación Oficial</th>
-              <th>Aplicación en este Manual</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>ISO/IEC/IEEE 29148:2018</strong></td>
-              <td>Requirements engineering</td>
-              <td>Definición formal de requerimientos de hardware, red, seguridad y criterios de aceptación para el aprovisionamiento.</td>
-            </tr>
-            <tr>
-              <td><strong>IEEE 830-1998</strong></td>
-              <td>Software Requirements Specifications (SRS)</td>
-              <td>Estructura y consistencia de las matrices de requerimientos funcionales y no funcionales del hipervisor.</td>
-            </tr>
-            <tr>
-              <td><strong>ISO/IEC/IEEE 42010:2022</strong></td>
-              <td>Systems and software engineering — Architecture description</td>
-              <td>Representación multi-vista (Física, Lógica, Red, Seguridad), análisis de stakeholders/concerns y formalización de ADRs.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================================
-       Footer Institucional
-       ========================================================================= -->
+  <!-- Pie de Página -->
   <footer class="site-footer">
-    <div class="footer-content">
-      <div class="footer-brand">
-        <div class="brand-wrapper" style="margin-bottom: 0.75rem;">
-          <div class="brand-logo-icon">PVE</div>
-          <div class="brand-info">
-            <span class="brand-title">PROXMOX VE // DOCS</span>
-            <span class="brand-subtitle">INFRAESTRUCTURA CPIC</span>
-          </div>
-        </div>
-        <p class="footer-desc">
-          Documentación técnica y manual operativo del nodo de virtualización <code>srv</code>. Desarrollado bajo especificaciones de ingeniería rigurosa, trazabilidad de cambios y cero relleno.
-        </p>
-      </div>
-
-      <div class="footer-links-group">
-        <div class="footer-links-title">Secciones del Manual</div>
-        <a href="index.html">Página de Inicio</a>
-        <a href="instalacion.html">1. Instalación Bare-Metal</a>
-        <a href="post-instalacion.html">2. Post-Instalación & Scripts</a>
-        <a href="arquitectura.html">3. Arquitectura IEEE 42010</a>
-      </div>
-
-      <div class="footer-links-group">
-        <div class="footer-links-title">Infraestructura del Nodo</div>
-        <a href="https://10.2.0.208:8006/" target="_blank" rel="noopener">Consola Web PVE (8006)</a>
-        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener">Repositorio GitHub</a>
-        <a href="https://pve.proxmox.com/pve-docs/" target="_blank" rel="noopener">Documentación Oficial PVE</a>
-        <a href="https://community-scripts.github.io/ProxmoxVE/" target="_blank" rel="noopener">Community Helper-Scripts</a>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <div>
-        © 2026 Infraestructura CPIC / ADSO — Nodo <code>srv.adso.cpic</code> (PVE 8.2.2).
-      </div>
-      <div>
-        Normas ISO/IEC/IEEE 29148 & IEEE 42010 — Roles: <code>@docs</code> & <code>@frontend</code>
-      </div>
+    <div class="container footer-content">
+      <p>Guía abierta y gratuita de Proxmox VE — Diseñada para aprender fácil y sin enredos.</p>
+      <p class="footer-links">
+        <a href="instalacion.html">Instalación</a> •
+        <a href="post-instalacion.html">Post-Instalación</a> •
+        <a href="conceptos.html">Conceptos</a> •
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
+      </p>
     </div>
   </footer>
 

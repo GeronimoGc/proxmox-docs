@@ -1,760 +1,516 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instalación Bare-Metal — Proxmox VE 8.2.2 (Nodo srv)</title>
-  <meta name="description" content="Guía paso a paso de instalación limpia bare-metal de Proxmox VE 8.2.2 en el nodo físico srv con evidencia fotográfica de cada fase y especificación ISO/IEC/IEEE 29148.">
+  <title>Instalación Paso a Paso de Proxmox VE — Guía Visual Sencilla</title>
+  <meta name="description" content="Manual de instalación visual y sencillo de Proxmox VE 8.2.2. Explicado paso a paso con fotos reales para principiantes.">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e57000'/><path d='M25 50 L50 25 L75 50 L50 75 Z' fill='%23ffffff'/></svg>">
-  <script src="js/mermaid.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖥️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- =========================================================================
-       Encabezado Principal
-       ========================================================================= -->
+  <!-- Navegación Superior -->
   <header class="site-header">
-    <div class="header-container">
-      <a href="index.html" class="brand-wrapper" aria-label="Ir a inicio">
-        <div class="brand-logo-icon">PVE</div>
-        <div class="brand-info">
-          <span class="brand-title">PROXMOX VE // DOCS</span>
-          <span class="brand-subtitle">
-            INFRAESTRUCTURA CPIC <span class="brand-badge">v8.2.2</span>
-          </span>
-        </div>
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">PVE</span>
+        <span class="brand-text">Guía <strong>Proxmox</strong></span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
-        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-
-      <nav>
-        <ul class="nav-links" id="navLinks">
-          <li><a href="index.html" class="nav-link">Inicio</a></li>
-          <li><a href="instalacion.html" class="nav-link active">1. Instalación Bare-Metal</a></li>
-          <li><a href="post-instalacion.html" class="nav-link">2. Post-Instalación</a></li>
-          <li><a href="arquitectura.html" class="nav-link">3. Arquitectura IEEE 42010</a></li>
-        </ul>
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link">Inicio</a>
+        <a href="instalacion.html" class="nav-link active">1. Instalación</a>
+        <a href="post-instalacion.html" class="nav-link">2. Post-Instalación</a>
+        <a href="conceptos.html" class="nav-link">3. Conceptos Básicos</a>
       </nav>
 
       <div class="header-actions">
-        <button class="btn-icon" id="themeToggle" aria-label="Cambiar tema"></button>
-        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer" class="btn-github" aria-label="Repositorio GitHub">
-          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-          </svg>
-          <span>GitHub</span>
+        <button id="themeToggle" class="theme-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <span class="theme-icon">🌙</span>
+        </button>
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer" class="btn btn-github">
+          GitHub
         </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
+          ☰
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- =========================================================================
-       Layout de Documentación con Sidebar
-       ========================================================================= -->
-  <div class="doc-layout">
-
-    <!-- Sidebar de Navegación Sticky -->
+  <!-- Contenedor Principal con Barra Lateral y Contenido -->
+  <div class="doc-layout container">
+    
+    <!-- Barra Lateral de Navegación Rápida -->
     <aside class="doc-sidebar">
-      <div class="sidebar-heading">Índice del Módulo</div>
-      <ul class="sidebar-nav">
-        <li class="sidebar-nav-item"><a href="#metadatos">1. Metadatos Normativos</a></li>
-        <li class="sidebar-nav-item"><a href="#modulo-usb">0. Creación USB (Omitido)</a></li>
-        <li class="sidebar-nav-item"><a href="#flujo-procedimiento">Flujo de Instalación</a></li>
-        <li class="sidebar-nav-item"><a href="#paso-1">Paso 1: Licencia EULA</a></li>
-        <li class="sidebar-nav-item"><a href="#paso-2">Paso 2: Disco Destino (/dev/sda)</a></li>
-        <li class="sidebar-nav-item"><a href="#paso-3">Paso 3: Localización y Horario</a></li>
-        <li class="sidebar-nav-item"><a href="#paso-4">Paso 4: Clave root y Correo</a></li>
-        <li class="sidebar-nav-item"><a href="#paso-5">Paso 5: Red de Gestión nic1</a></li>
-        <li class="sidebar-nav-item"><a href="#paso-6">Paso 6: Resumen y Confirmación</a></li>
-        <li class="sidebar-nav-item"><a href="#paso-7">Paso 7: Particionado y Sistema</a></li>
-        <li class="sidebar-nav-item"><a href="#paso-8">Paso 8: Finalización y Reinicio</a></li>
-        <li class="sidebar-nav-item"><a href="#matriz-verificacion">Matriz de Verificación</a></li>
-      </ul>
+      <div class="sidebar-sticky">
+        <h4 class="sidebar-title">Pasos de Instalación</h4>
+        <nav class="sidebar-nav">
+          <a href="#paso-0" class="sidebar-link active">0. Crear USB (Omitido)</a>
+          <a href="#paso-1" class="sidebar-link">1. Aceptar Licencia</a>
+          <a href="#paso-2" class="sidebar-link">2. Elegir el Disco</a>
+          <a href="#paso-3" class="sidebar-link">3. País y Teclado</a>
+          <a href="#paso-4" class="sidebar-link">4. Contraseña y Correo</a>
+          <a href="#paso-5" class="sidebar-link">5. Configurar la Red</a>
+          <a href="#paso-6" class="sidebar-link">6. Resumen Final</a>
+          <a href="#paso-7" class="sidebar-link">7. Instalación</a>
+          <a href="#paso-8" class="sidebar-link">8. Reiniciar y URL</a>
+        </nav>
 
-      <div class="sidebar-progress-box">
-        <div class="progress-label">
-          <span>Progreso de Lectura</span>
-          <span id="progressPercent">0%</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="progressBar"></div>
+        <div class="sidebar-card">
+          <h5>💡 ¿Sabías que?</h5>
+          <p>Puedes hacer clic en cualquier foto para verla en pantalla completa y leer mejor los textos.</p>
         </div>
       </div>
     </aside>
 
-    <!-- Contenido Principal -->
-    <main class="doc-content">
+    <!-- Contenido del Manual -->
+    <main class="doc-main">
       
-      <!-- Breadcrumbs -->
-      <nav class="breadcrumbs" aria-label="Ruta de navegación">
-        <a href="index.html">Inicio</a>
-        <span class="separator">/</span>
-        <span style="color: var(--text-primary); font-weight: 600;">1. Instalación Bare-Metal</span>
-      </nav>
-
-      <!-- Cabecera del Documento -->
-      <header class="doc-header" id="metadatos">
-        <div class="doc-meta-badges">
-          <span class="badge badge-orange">SPEC-PVE-INST-SRV-001</span>
-          <span class="badge badge-emerald">Línea Base Aprobada</span>
-          <span class="badge badge-cyan">ISO/IEC/IEEE 29148:2018</span>
-          <span class="badge badge-amber">Versión 1.0.0</span>
+      <!-- Encabezado de la Página -->
+      <div class="doc-header">
+        <div class="breadcrumb">
+          <a href="index.html">Inicio</a> &gt; <span>1. Instalación Paso a Paso</span>
         </div>
-        <h1 class="doc-title">Especificación Técnica e Instalación Bare-Metal — Nodo srv</h1>
-        <p class="doc-subtitle">
-          Procedimiento operativo estándar (SOP) y manual paso a paso para la instalación física del hipervisor Proxmox Virtual Environment 8.2.2 sobre el chasis bare-metal <code>srv.adso.cpic</code>.
+        <h1>Instalación de Proxmox VE Desde Cero</h1>
+        <p class="lead-text">
+          Sigue esta guía paso a paso para instalar Proxmox en tu computador o servidor. Solo necesitas tener tu pantalla, teclado y la memoria USB con el instalador conectada.
         </p>
-      </header>
-
-      <!-- Ficha de Metadatos del Documento -->
-      <div class="table-responsive" style="margin-bottom: 2.5rem;">
-        <table class="tech-table">
-          <thead>
-            <tr>
-              <th>Parámetro</th>
-              <th>Especificación Nominal</th>
-              <th>Criterio de Control</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Nodo Físico</strong></td>
-              <td><code>srv</code> (FQDN: <code>srv.adso.cpic</code>)</td>
-              <td>Chasis Enterprise en rack de datacenter</td>
-            </tr>
-            <tr>
-              <td><strong>Hipervisor</strong></td>
-              <td>Proxmox Virtual Environment 8.2.2</td>
-              <td>Debian 12 Bookworm / Kernel Linux 6.8 PVE</td>
-            </tr>
-            <tr>
-              <td><strong>Almacenamiento SO</strong></td>
-              <td>Unidad 0: <code>/dev/sda</code> (HDD 1 TB <code>MM1000GFJTE</code>)</td>
-              <td>Particionado GPT, sistema de archivos <code>ext4</code></td>
-            </tr>
-            <tr>
-              <td><strong>Red de Gestión</strong></td>
-              <td>Interfaz <code>nic1</code> (MAC: <code>5c:ba:2c:47:a8:a9</code>)</td>
-              <td>IP estática <code>10.2.0.208/23</code>, GW <code>10.2.0.1</code></td>
-            </tr>
-            <tr>
-              <td><strong>Consola Web GUI</strong></td>
-              <td><code>https://10.2.0.208:8006/</code></td>
-              <td>Puerto 8006/tcp (Cifrado TLS)</td>
-            </tr>
-          </tbody>
-        </table>
       </div>
 
-      <!-- =====================================================================
-           MÓDULO 0: CREACIÓN DE USB BOOTABLE (OMITIDO TEMPORALMENTE)
-           ===================================================================== -->
-      <section id="modulo-usb" class="callout-omitted-banner">
-        <div class="omitted-header">
-          <svg width="24" height="24" fill="none" stroke="#f59e0b" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-          </svg>
-          <h2 class="omitted-title">Módulo 0: Creación de USB Bootable</h2>
-          <span class="badge badge-omitted">[OMITIDO TEMPORALMENTE / PENDIENTE DE DOCUMENTACIÓN]</span>
+      <!-- Cuadro de aclaración de ejemplos -->
+      <div class="tip-box">
+        <div class="tip-icon">ℹ️</div>
+        <div>
+          <strong>Ten en cuenta:</strong> Las fotos muestran datos de un servidor de ejemplo (como la IP <code>10.2.0.208</code>). En cada paso te indicamos qué dato poner si estás en tu casa o en tu oficina.
         </div>
-        <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 0.75rem;">
-          <strong>Nota Técnica del Operador:</strong> Este paso previo de preparación y quemado del medio de arranque se encuentra <em>temporalmente omitido</em> en la presente versión del manual, debido a que actualmente no se dispone de las evidencias gráficas, registros de hash SHA-256 ni capturas del proceso de creación del medio extraíble en el laboratorio.
-        </p>
-        <p style="color: var(--text-muted); font-size: 0.88rem;">
-          El procedimiento estándar incluirá en futuras revisiones: la descarga verificada de la ISO oficial de Proxmox VE (<code>proxmox-ve_8.2-x.iso</code>), el cotejo de suma criptográfica SHA-256 y la escritura de bajo nivel en bloque (vía <code>dd if=proxmox-ve.iso of=/dev/sdX bs=4M status=progress</code>, Ventoy o Rufus en modo DD).
-        </p>
-      </section>
+      </div>
 
-      <!-- =====================================================================
-           DIAGRAMA DE FLUJO: CICLO DE VIDA DE LA INSTALACIÓN
-           ===================================================================== -->
-      <section id="flujo-procedimiento" style="margin-bottom: 3.5rem;">
-        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">
-          Flujo del Procedimiento de Instalación Bare-Metal
-        </h2>
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Modelo formal de estados del proceso de instalación física asistida por la interfaz gráfica de Proxmox VE:
-        </p>
-        <div class="mermaid-container">
-          <pre class="mermaid">
-flowchart TD
-    Start([Arranque UEFI desde USB]) --> Step1[Paso 1: Licencia EULA]
-    Step1 --> DecisionEULA{¿Acepta EULA?}
-    DecisionEULA -- No --> Abort([Instalación Abortada])
-    DecisionEULA -- Sí --> Step2[Paso 2: Disco Destino /dev/sda ext4]
-    
-    Step2 --> Step3[Paso 3: Localización Colombia America/Bogota]
-    Step3 --> Step4[Paso 4: Clave root y Correo Alertas]
-    Step4 --> Step5[Paso 5: Red nic1 IP 10.2.0.208/23 GW 10.2.0.1]
-    Step5 --> Step6[Paso 6: Resumen y Auditoría de Parámetros]
-    
-    Step6 --> DecisionSummary{¿Parámetros Válidos?}
-    DecisionSummary -- No --> Step5
-    DecisionSummary -- Sí --> Step7[Paso 7: Particionado GPT y Desempaquetado]
-    
-    Step7 --> Step8[Paso 8: Extracción de USB y Reinicio]
-    Step8 --> Ready([Nodo en Línea: Web GUI https://10.2.0.208:8006/])
-          </pre>
+      <!-- ========================================== -->
+      <!-- PASO 0: Creación de USB Boot (OMITIDO)     -->
+      <!-- ========================================== -->
+      <section id="paso-0" class="step-card step-card-omitted">
+        <div class="step-header">
+          <span class="step-number">0</span>
+          <div>
+            <h2>Paso Previo: Creación de la Memoria USB de Arranque</h2>
+            <span class="badge badge-warning">Omitido temporalmente por falta de documentación</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <div class="warning-callout">
+            <p><strong>⚠️ Nota Importante:</strong></p>
+            <p>
+              Este paso previo (descargar el archivo ISO de Proxmox y grabarlo en una memoria USB usando programas como Rufus, BalenaEtcher o Ventoy) 
+              <strong>está omitido por el momento en esta guía</strong> porque aún no disponemos de las fotos del proceso.
+            </p>
+            <p>
+              ¡Muy pronto agregaremos esta sección con fotos y explicaciones para que también sea súper fácil de preparar!
+            </p>
+          </div>
+
+          <p class="mt-3">
+            <strong>¿Qué se asume para continuar?</strong><br>
+            Asumimos que ya tienes tu memoria USB lista, la conectaste al computador donde vas a instalar Proxmox y encendiste el equipo iniciando desde la USB. Una vez inicia, verás la primera pantalla del instalador que explicamos a continuación en el <strong>Paso 1</strong>.
+          </p>
         </div>
       </section>
 
-      <!-- =====================================================================
-           PASO 1: LICENCIA EULA
-           ===================================================================== -->
-      <article class="step-card" id="paso-1">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">1</div>
-            <div>
-              <h2 class="step-title">Paso 1: Acuerdo de Licencia de Usuario Final (EULA)</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Licenciamiento GNU AGPLv3</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-orange">Obligatorio</span>
+      <!-- ========================================== -->
+      <!-- PASO 1: Licencia EULA                      -->
+      <!-- ========================================== -->
+      <section id="paso-1" class="step-card">
+        <div class="step-header">
+          <span class="step-number">1</span>
+          <div>
+            <h2>Paso 1: Acuerdo de Licencia (EULA)</h2>
+            <span class="badge badge-step">Primer pantalla del instalador</span>
           </div>
         </div>
 
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Al arrancar el servidor desde el medio USB en modo UEFI, el instalador interactivo presenta la pantalla de bienvenida y el texto legal del <em>Proxmox Virtual Environment End User License Agreement</em>. Se debe validar y aceptar los términos de la licencia libre GNU AGPLv3 presionando el botón <strong>I agree</strong>.
-        </p>
+        <div class="step-body">
+          <!-- Foto -->
+          <div class="image-wrapper">
+            <img src="docs/img/pve-install-01-eula.jpeg" alt="Pantalla de acuerdo de licencia EULA de Proxmox VE" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla 1: Acuerdo de licencia de usuario final (EULA). Haz clic en la foto para agrandar.</span>
+          </div>
 
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-install-01-eula.jpeg" alt="Pantalla de bienvenida y aceptación del EULA en Proxmox VE 8.2.2">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué ves en pantalla?</h4>
+              <p>El instalador de Proxmox te da la bienvenida y te muestra los términos de uso y licencia del programa (software libre de código abierto).</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué debes hacer?</h4>
+              <p>Simplemente haz clic en el botón <strong>"I agree"</strong> (Acepto) ubicado en la esquina inferior derecha para continuar.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué significa esto?</h4>
+              <p>Estás aceptando usar Proxmox VE. Es completamente legal, seguro y gratuito para uso personal, educativo y profesional.</p>
             </div>
           </div>
-          <figcaption class="figure-caption">
-            <span>Figura 1: Pantalla de aceptación del EULA de Proxmox VE (GNU AGPLv3)</span>
-            <span class="figure-caption-meta">docs/img/pve-install-01-eula.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <div class="callout callout-info">
-          <div class="callout-icon">ℹ️</div>
-          <div class="callout-content">
-            <h4>Criterio de Aceptación Normativo (REQ-INST-LIC-001)</h4>
-            <p>Aceptación formal del licenciamiento sin modificaciones en caliente del instalador, habilitando de inmediato el botón de transición hacia el asistente de almacenamiento.</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- =====================================================================
-           PASO 2: DISCO DESTINO
-           ===================================================================== -->
-      <article class="step-card" id="paso-2">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">2</div>
-            <div>
-              <h2 class="step-title">Paso 2: Selección del Disco de Destino (/dev/sda ext4)</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Subsistema de Almacenamiento en Bloque</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-emerald">ADR-01</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Se selecciona el disco físico maestro destinado al sistema operativo y se define el sistema de archivos raíz.
-        </p>
-
-        <div class="table-responsive">
-          <table class="tech-table">
-            <thead>
-              <tr><th>Parámetro</th><th>Valor Seleccionado</th><th>Detalle Técnico</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Target Harddisk</strong></td>
-                <td><code>/dev/sda</code></td>
-                <td>Unidad HDD Enterprise <code>MM1000GFJTE</code> de 1 TB (931.51 GiB físicos).</td>
-              </tr>
-              <tr>
-                <td><strong>Filesystem</strong></td>
-                <td><code>ext4</code></td>
-                <td>Sistema de archivos con soporte LVM Thin para volumen raíz y arranque.</td>
-              </tr>
-              <tr>
-                <td><strong>Unidad Secundaria</strong></td>
-                <td><code>/dev/sdb</code></td>
-                <td>Preservada intacta para almacenamiento secundario de cargas o backups.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-install-02-disk-target.jpeg" alt="Selección de disco de destino /dev/sda con sistema de archivos ext4">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 2: Configuración del disco físico /dev/sda bajo ext4</span>
-            <span class="figure-caption-meta">docs/img/pve-install-02-disk-target.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <div class="callout callout-warning">
-          <div class="callout-icon">💡</div>
-          <div class="callout-content">
-            <h4>Fundamento Técnico y Decisión Arquitectónica (ADR-01)</h4>
-            <p>Se optó por <code>ext4</code> en lugar de ZFS debido a que el servidor cuenta con discos HDD mecánicos independientes. Esto evita el consumo intensivo de memoria RAM que demanda el ARC de ZFS (mínimo 1 GB por TB) y elimina la sobrecarga de IOPS sincrónicos sobre discos magnéticos rotacionales.</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- =====================================================================
-           PASO 3: LOCALIZACIÓN Y ZONA HORARIA
-           ===================================================================== -->
-      <article class="step-card" id="paso-3">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">3</div>
-            <div>
-              <h2 class="step-title">Paso 3: Localización Geográfica y Zona Horaria</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Sincronización Temporal UTC-05:00</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-cyan">REQ-INST-LOC-005</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Se establecen las variables de entorno regional para la correlación temporal de auditoría en los archivos de registro (syslog, journalctl y eventos del clúster).
-        </p>
-
-        <div class="table-responsive">
-          <table class="tech-table">
-            <thead>
-              <tr><th>Campo</th><th>Valor Asignado</th><th>Impacto Operativo</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Country</strong></td>
-                <td><code>Colombia</code></td>
-                <td>Define los espejos geográficos y locales predeterminados.</td>
-              </tr>
-              <tr>
-                <td><strong>Time zone</strong></td>
-                <td><code>America/Bogota</code></td>
-                <td>Alinea el reloj del sistema a UTC-05:00 sin horario de verano.</td>
-              </tr>
-              <tr>
-                <td><strong>Keyboard Layout</strong></td>
-                <td><code>Spanish</code></td>
-                <td>Mapeo correcto de caracteres especiales (ñ, tildes, pipes, barras) en terminal física.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-install-03-timezone.jpeg" alt="Configuración de país Colombia, zona horaria America/Bogota y teclado español">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 3: Asignación de ubicación geográfica y mapa de teclado</span>
-            <span class="figure-caption-meta">docs/img/pve-install-03-timezone.jpeg</span>
-          </figcaption>
-        </figure>
-      </article>
-
-      <!-- =====================================================================
-           PASO 4: CREDENCIALES ROOT Y CORREO
-           ===================================================================== -->
-      <article class="step-card" id="paso-4">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">4</div>
-            <div>
-              <h2 class="step-title">Paso 4: Contraseña de Administración y Correo de Alertas</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Seguridad Perimetral y Monitoreo SMART</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-orange">Seguridad</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Se define la credencial de autenticación maestra para el superusuario <code>root</code> y el buzón de correo que recibirá las notificaciones críticas del subsistema de monitoreo <code>smartd</code> (fallas inminentes de disco) y advertencias de respaldo.
-        </p>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-install-04-password-email.jpeg" alt="Ingreso de clave de administración root y dirección de correo institucional">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 4: Establecimiento de clave de superusuario y correo de notificaciones</span>
-            <span class="figure-caption-meta">docs/img/pve-install-04-password-email.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <div class="callout callout-info">
-          <div class="callout-icon">🔐</div>
-          <div class="callout-content">
-            <h4>Políticas de Complejidad (ISO 27001 / REQ-INST-SEC-004)</h4>
-            <p>La clave debe poseer al menos 12 caracteres combinando mayúsculas, minúsculas, números y símbolos especiales. Esta clave se usará para el acceso SSH (puerto 22) y el realm PAM en la Web GUI (puerto 8006).</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- =====================================================================
-           PASO 5: RED DE GESTIÓN
-           ===================================================================== -->
-      <article class="step-card" id="paso-5">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">5</div>
-            <div>
-              <h2 class="step-title">Paso 5: Configuración de Red de Gestión (nic1)</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Topología L3 y Enlace Físico Intel Enterprise</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-emerald">Crítico</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Se vincula el hipervisor al segmento de red del Datacenter especificando la dirección IP estática, máscara en formato CIDR <code>/23</code>, puerta de enlace y DNS corporativo.
-        </p>
-
-        <div class="table-responsive">
-          <table class="tech-table">
-            <thead>
-              <tr><th>Parámetro de Red</th><th>Valor Configurado</th><th>Descripción</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Management Interface</strong></td>
-                <td><code>nic1</code> (MAC: <code>5c:ba:2c:47:a8:a9</code>)</td>
-                <td>Puerto Intel Enterprise con controlador de kernel <code>i40e</code>.</td>
-              </tr>
-              <tr>
-                <td><strong>Hostname (FQDN)</strong></td>
-                <td><code>srv.adso.cpic</code></td>
-                <td>Nombre canónico completo del host para resolución local.</td>
-              </tr>
-              <tr>
-                <td><strong>IP Address (CIDR)</strong></td>
-                <td><code>10.2.0.208/23</code></td>
-                <td>Rango útil: <code>10.2.0.1</code> hasta <code>10.2.1.254</code> (510 hosts).</td>
-              </tr>
-              <tr>
-                <td><strong>Netmask</strong></td>
-                <td><code>255.255.254.0</code></td>
-                <td>Máscara de subred para prefijo /23.</td>
-              </tr>
-              <tr>
-                <td><strong>Gateway</strong></td>
-                <td><code>10.2.0.1</code></td>
-                <td>Puerta de enlace hacia el switch de distribución/core.</td>
-              </tr>
-              <tr>
-                <td><strong>DNS Server</strong></td>
-                <td><code>190.90.90.90</code></td>
-                <td>Servidor de resolución de nombres institucional.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-install-05-network-config.jpeg" alt="Asignación de parámetros de red estáticos en nic1 con IP 10.2.0.208/23">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 5: Asignación de parámetros IP sobre la interfaz física nic1</span>
-            <span class="figure-caption-meta">docs/img/pve-install-05-network-config.jpeg</span>
-          </figcaption>
-        </figure>
-      </article>
-
-      <!-- =====================================================================
-           PASO 6: RESUMEN Y CONFIRMACIÓN
-           ===================================================================== -->
-      <article class="step-card" id="paso-6">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">6</div>
-            <div>
-              <h2 class="step-title">Paso 6: Resumen Ejecutivo y Confirmación Pre-Instalación</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Auditoría Cruzada de Parámetros</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-amber">Punto de No Retorno</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Se realiza una verificación exhaustiva de todos los datos recopilados antes de proceder a la destrucción de particiones previas y escritura de bajo nivel en el disco físico <code>/dev/sda</code>.
-        </p>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-install-06-summary.jpeg" alt="Pantalla de resumen global y botón Install">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 6: Resumen consolidado antes de iniciar el particionado físico</span>
-            <span class="figure-caption-meta">docs/img/pve-install-06-summary.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <div class="callout callout-warning">
-          <div class="callout-icon">⚠️</div>
-          <div class="callout-content">
-            <h4>Alerta de Pérdida de Datos</h4>
-            <p>Al presionar <strong>Install</strong>, el instalador borrará cualquier tabla de particiones previa en <code>/dev/sda</code> y aplicará particionado GPT. La opción <em>Automatically reboot after successful installation</em> debe dejarse seleccionada.</p>
-          </div>
-        </div>
-      </article>
-
-      <!-- =====================================================================
-           PASO 7: PARTISIONADO E INSTALACIÓN
-           ===================================================================== -->
-      <article class="step-card" id="paso-7">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">7</div>
-            <div>
-              <h2 class="step-title">Paso 7: Proceso de Particionado e Instalación</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Creación de LVM y Desempaquetado del SO</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-cyan">En Ejecución</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Durante esta fase automatizada, el instalador ejecuta la creación de la partición ESP (EFI System Partition), la partición de arranque BIOS/GRUB, los volúmenes lógicos LVM y extrae las imágenes <code>base.tar.gz</code> y <code>pve.tar.gz</code> directamente al disco de destino.
-        </p>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-install-07-partitioning.jpeg" alt="Barra de progreso de particionado e instalación de paquetes Proxmox VE">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 7: Progreso del formateo de particiones y copia de binarios de PVE</span>
-            <span class="figure-caption-meta">docs/img/pve-install-07-partitioning.jpeg</span>
-          </figcaption>
-        </figure>
-      </article>
-
-      <!-- =====================================================================
-           PASO 8: FINALIZACIÓN Y REINICIO
-           ===================================================================== -->
-      <article class="step-card" id="paso-8">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">8</div>
-            <div>
-              <h2 class="step-title">Paso 8: Finalización de la Instalación y Primer Reinicio</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Arranque del Hipervisor y URL Web GUI</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-emerald">Completado</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Al finalizar la extracción con éxito, el instalador presenta el mensaje: <em>"Installation successful! Please remove the installation medium (USB) and press Reboot"</em>.
-        </p>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-install-08-complete-reboot.jpeg" alt="Mensaje de instalación exitosa y solicitud de reinicio">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 8: Solicitud de extracción del medio USB y reinicio del servidor físico</span>
-            <span class="figure-caption-meta">docs/img/pve-install-08-complete-reboot.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <div class="terminal-dots">
-              <span class="dot dot-red"></span>
-              <span class="dot dot-yellow"></span>
-              <span class="dot dot-green"></span>
-            </div>
-            <span class="code-title">Salida en Consola TTY1 post-reinicio</span>
-            <button class="copy-btn">Copiar</button>
-          </div>
-          <pre class="code-content"><code>Welcome to the Proxmox Virtual Environment. Please use your web browser to configure this server -
-connect to:
-  https://10.2.0.208:8006/</code></pre>
-        </div>
-      </article>
-
-      <!-- =====================================================================
-           MATRIZ DE VERIFICACIÓN POST-INSTALACIÓN (ISO 29148)
-           ===================================================================== -->
-      <section id="matriz-verificacion" style="margin-bottom: 3rem;">
-        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; color: var(--text-primary);">
-          Matriz de Verificación y Criterios de Aceptación (ISO/IEC/IEEE 29148)
-        </h2>
-        <p style="color: var(--text-secondary); margin-bottom: 1.25rem;">
-          Pruebas técnicas de conformidad ejecutadas desde la consola del nodo <code>srv</code>:
-        </p>
-
-        <div class="table-responsive">
-          <table class="tech-table">
-            <thead>
-              <tr>
-                <th>Ítem de Prueba</th>
-                <th>Comando CLI</th>
-                <th>Salida de Aceptación</th>
-                <th>Resultado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Identidad del Nodo</strong></td>
-                <td><code>hostname -f</code></td>
-                <td><code>srv.adso.cpic</code></td>
-                <td><span class="badge badge-emerald">Conforme</span></td>
-              </tr>
-              <tr>
-                <td><strong>Enlace Físico</strong></td>
-                <td><code>ip -br link show nic1</code></td>
-                <td><code>nic1 UP 5c:ba:2c:47:a8:a9</code></td>
-                <td><span class="badge badge-emerald">Conforme</span></td>
-              </tr>
-              <tr>
-                <td><strong>Puente Virtual</strong></td>
-                <td><code>ip -br addr show vmbr0</code></td>
-                <td><code>vmbr0 UP 10.2.0.208/23</code></td>
-                <td><span class="badge badge-emerald">Conforme</span></td>
-              </tr>
-              <tr>
-                <td><strong>Enrutamiento GW</strong></td>
-                <td><code>ip route show default</code></td>
-                <td><code>default via 10.2.0.1 dev vmbr0</code></td>
-                <td><span class="badge badge-emerald">Conforme</span></td>
-              </tr>
-              <tr>
-                <td><strong>Conectividad ICMP</strong></td>
-                <td><code>ping -c 3 10.2.0.1</code></td>
-                <td><code>0% packet loss</code></td>
-                <td><span class="badge badge-emerald">Conforme</span></td>
-              </tr>
-              <tr>
-                <td><strong>Particionado Disco</strong></td>
-                <td><code>lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINT /dev/sda</code></td>
-                <td>Particiones <code>ext4</code> montadas en <code>/</code> y <code>/boot/efi</code></td>
-                <td><span class="badge badge-emerald">Conforme</span></td>
-              </tr>
-              <tr>
-                <td><strong>Servicio Web GUI</strong></td>
-                <td><code>systemctl is-active pveproxy</code></td>
-                <td><code>active</code> (escuchando en 8006)</td>
-                <td><span class="badge badge-emerald">Conforme</span></td>
-              </tr>
-            </tbody>
-          </table>
         </div>
       </section>
 
-      <!-- =====================================================================
-           Navegación Inferior (Paginación)
-           ===================================================================== -->
-      <nav class="doc-footer-nav" aria-label="Navegación entre módulos">
-        <a href="index.html" class="nav-card-btn">
-          <span class="nav-direction-label">← Anterior</span>
-          <span class="nav-target-title">Página de Inicio</span>
+      <!-- ========================================== -->
+      <!-- PASO 2: Selección de Disco                 -->
+      <!-- ========================================== -->
+      <section id="paso-2" class="step-card">
+        <div class="step-header">
+          <span class="step-number">2</span>
+          <div>
+            <h2>Paso 2: Elegir el Disco donde se va a Instalar</h2>
+            <span class="badge badge-danger">¡Atención con tus datos!</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <!-- Foto -->
+          <div class="image-wrapper">
+            <img src="docs/img/pve-install-02-disk-target.jpeg" alt="Selección de disco duro de destino en Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla 2: Selección del disco duro (Target Harddisk).</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué ves en pantalla?</h4>
+              <p>Una lista con los discos duros o unidades de estado sólido (SSD) que tiene conectados tu computador.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué debes hacer?</h4>
+              <p>En el campo <strong>Target Harddisk</strong>, selecciona el disco donde quieres que se instale Proxmox. Luego haz clic en <strong>"Next"</strong> (Siguiente).</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>⚠️ ¡Cuidado muy importante!</h4>
+              <p>El disco que elijas aquí <strong>se formateará completamente</strong> y se borrará todo lo que tenga guardado. Asegúrate de elegir el disco correcto o usar un disco vacío.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>Ejemplo de la foto:</h4>
+              <p>En nuestro servidor de ejemplo hay dos discos duros de 1000 GB. Se eligió el primero (<code>/dev/sda</code>). Si tu equipo solo tiene un disco, ese será el que aparezca seleccionado por defecto.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 3: Localización y Horario             -->
+      <!-- ========================================== -->
+      <section id="paso-3" class="step-card">
+        <div class="step-header">
+          <span class="step-number">3</span>
+          <div>
+            <h2>Paso 3: País, Zona Horaria y Teclado</h2>
+            <span class="badge badge-step">Configuración regional</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <!-- Foto -->
+          <div class="image-wrapper">
+            <img src="docs/img/pve-install-03-timezone.jpeg" alt="Configuración de país, hora y teclado en Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla 3: Selección de ubicación, hora y distribución del teclado.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué ves en pantalla?</h4>
+              <p>Tres casillas para indicarle a Proxmox en qué parte del mundo estás y cómo es tu teclado.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué debes hacer?</h4>
+              <ol class="simple-list">
+                <li><strong>Country (País):</strong> Escribe tu país (por ejemplo, <em>Colombia</em>, <em>Mexico</em>, <em>Spain</em>, etc.).</li>
+                <li><strong>Time Zone (Zona Horaria):</strong> Al elegir tu país, se colocará automáticamente tu ciudad capital (ej. <em>America/Bogota</em>).</li>
+                <li><strong>Keyboard Layout (Teclado):</strong> Elige el idioma de tu teclado (generalmente <em>Spanish</em> para teclados en español con letra Ñ).</li>
+              </ol>
+              <p>Cuando lo tengas listo, haz clic en <strong>"Next"</strong>.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Por qué es importante?</h4>
+              <p>Para que la hora del servidor sea exacta y para que cuando escribas comandos, símbolos como los guiones, barras o dos puntos aparezcan en las teclas correctas.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 4: Contraseña y Correo                -->
+      <!-- ========================================== -->
+      <section id="paso-4" class="step-card">
+        <div class="step-header">
+          <span class="step-number">4</span>
+          <div>
+            <h2>Paso 4: Contraseña de Administrador y Correo</h2>
+            <span class="badge badge-step">Seguridad del servidor</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <!-- Foto -->
+          <div class="image-wrapper">
+            <img src="docs/img/pve-install-04-password-email.jpeg" alt="Contraseña de administrador root y correo en Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla 4: Creación de la clave del usuario root y correo para avisos.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué ves en pantalla?</h4>
+              <p>Casillas para definir la contraseña del usuario principal llamado <strong>root</strong> y un correo electrónico.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué debes hacer?</h4>
+              <ol class="simple-list">
+                <li><strong>Password:</strong> Escribe una contraseña que recuerdes bien (mínimo 8 letras/números).</li>
+                <li><strong>Confirm:</strong> Vuelve a escribir exactamente la misma contraseña.</li>
+                <li><strong>Email:</strong> Escribe tu correo electrónico (o uno de prueba como <code>micorreo@gmail.com</code>).</li>
+              </ol>
+              <p>Haz clic en <strong>"Next"</strong> para continuar.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>💡 Consejo importante:</h4>
+              <p><strong>¡Anota esta contraseña en un cuaderno o lugar seguro!</strong> El usuario siempre será <code>root</code> y esta clave la necesitarás cada vez que vayas a entrar a tu servidor desde el navegador o la consola.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 5: Configuración de Red               -->
+      <!-- ========================================== -->
+      <section id="paso-5" class="step-card">
+        <div class="step-header">
+          <span class="step-number">5</span>
+          <div>
+            <h2>Paso 5: Configuración de la Red (Nombre e IP)</h2>
+            <span class="badge badge-step">Paso clave para conectarte</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <!-- Foto -->
+          <div class="image-wrapper">
+            <img src="docs/img/pve-install-05-network-config.jpeg" alt="Configuración de red IP y FQDN en Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla 5: Configuración de tarjeta de red, nombre e IP estática.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué ves en pantalla?</h4>
+              <p>Campos donde le asignas un nombre a tu servidor y una dirección IP fija dentro de tu red local.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué significa cada campo y qué poner?</h4>
+              <div class="table-responsive">
+                <table class="simple-table">
+                  <thead>
+                    <tr>
+                      <th>Campo</th>
+                      <th>Ejemplo de la foto</th>
+                      <th>Qué poner en tu casa u oficina</th>
+                      <th>Explicación sencilla</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Management Interface</strong></td>
+                      <td><code>nic1</code></td>
+                      <td>Tu tarjeta de red (ej. <code>eth0</code> o <code>enp3s0</code>)</td>
+                      <td>El puerto de cable de red de tu computador. Déjalo como venga seleccionado.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Hostname (FQDN)</strong></td>
+                      <td><code>srv.adso.cpic</code></td>
+                      <td><code>servidor.casa</code> o <code>pve.local</code></td>
+                      <td>El nombre que le quieras dar a tu servidor con un punto y una palabra.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>IP Address (CIDR)</strong></td>
+                      <td><code>10.2.0.208 / 23</code></td>
+                      <td><code>192.168.1.50 / 24</code> o <code>192.168.0.200 / 24</code></td>
+                      <td>El "número de teléfono" con el que entrarás al servidor. Elige una IP libre en tu red.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Gateway</strong></td>
+                      <td><code>10.2.0.1</code></td>
+                      <td><code>192.168.1.1</code> o <code>192.168.0.1</code></td>
+                      <td>La dirección de tu router de Internet de casa.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>DNS Server</strong></td>
+                      <td><code>190.90.90.90</code></td>
+                      <td><code>8.8.8.8</code> o <code>1.1.1.1</code></td>
+                      <td>El servidor de nombres. Puedes usar el de Google (8.8.8.8) o el de Cloudflare (1.1.1.1).</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="mt-2">Haz clic en <strong>"Next"</strong> cuando hayas completado los datos.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 6: Resumen Final                      -->
+      <!-- ========================================== -->
+      <section id="paso-6" class="step-card">
+        <div class="step-header">
+          <span class="step-number">6</span>
+          <div>
+            <h2>Paso 6: Resumen de Configuración</h2>
+            <span class="badge badge-step">Revisión antes de instalar</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <!-- Foto -->
+          <div class="image-wrapper">
+            <img src="docs/img/pve-install-06-summary.jpeg" alt="Resumen de datos antes de instalar Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla 6: Resumen con todos los datos seleccionados.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué ves en pantalla?</h4>
+              <p>Una lista completa con todas las elecciones que hiciste en los pasos anteriores: disco elegido, país, nombre del servidor y dirección IP.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué debes hacer?</h4>
+              <p>Revisa con calma que los datos estén bien (especialmente el disco duro elegido y la dirección IP). Deja marcada la casilla que dice <em>"Automatically reboot after successful installation"</em> (Reiniciar automáticamente al terminar) y haz clic en el botón <strong>"Install"</strong> (Instalar).</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¡Última advertencia!</h4>
+              <p>Al hacer clic en <strong>Install</strong>, el instalador empezará a escribir en el disco duro. Si necesitas cambiar algo, puedes hacer clic en <strong>"Previous"</strong> para volver atrás.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 7: Proceso de Instalación             -->
+      <!-- ========================================== -->
+      <section id="paso-7" class="step-card">
+        <div class="step-header">
+          <span class="step-number">7</span>
+          <div>
+            <h2>Paso 7: Copia de Archivos e Instalación</h2>
+            <span class="badge badge-step">Proceso automático</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <!-- Foto -->
+          <div class="image-wrapper">
+            <img src="docs/img/pve-install-07-partitioning.jpeg" alt="Barra de progreso de instalación de Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla 7: Barra de progreso de la instalación en disco.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué ves en pantalla?</h4>
+              <p>Una barra de porcentaje que va avanzando mientras se copian los archivos del sistema al disco duro.</p>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué debes hacer?</h4>
+              <p>¡Nada! Solo esperar. Tarda normalmente entre <strong>3 a 8 minutos</strong> dependiendo de la velocidad de tu disco y tu memoria USB. No apagues ni desconectes el equipo durante este proceso.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 8: Reinicio y Pantalla Final          -->
+      <!-- ========================================== -->
+      <section id="paso-8" class="step-card">
+        <div class="step-header">
+          <span class="step-number">8</span>
+          <div>
+            <h2>Paso 8: Retirar la USB, Reiniciar y Ver la Dirección Web</h2>
+            <span class="badge badge-success">¡Instalación completa!</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <!-- Foto -->
+          <div class="image-wrapper">
+            <img src="docs/img/pve-install-08-complete-reboot.jpeg" alt="Pantalla negra de consola con la URL de Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla 8: El servidor ya arrancó y te muestra la dirección para conectarte.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué debes hacer aquí?</h4>
+              <ol class="simple-list">
+                <li>Cuando el computador se reinicie, <strong>retira la memoria USB</strong> para que no vuelva a cargar el instalador.</li>
+                <li>Deja que el equipo arranque normalmente desde el disco duro.</li>
+                <li>Verás una pantalla negra con letras blancas que dice <em>"Welcome to Proxmox Virtual Environment"</em>.</li>
+              </ol>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué significa la dirección que aparece?</h4>
+              <p>En la pantalla verás un texto que dice algo como:</p>
+              <div class="code-box">
+                <code>Please use your web browser to configure this server - connect to: https://10.2.0.208:8006/</code>
+              </div>
+              <p class="mt-2">
+                <strong>¡Eso es todo lo que necesitas!</strong> A partir de este momento, ya no tienes que tocar más ese computador físicamente. Todo lo demás lo harás cómodamente desde el navegador de tu portátil o computador personal.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navegación al Siguiente Módulo -->
+      <div class="next-step-box">
+        <div>
+          <h3>¡Felicidades! Proxmox ya está instalado</h3>
+          <p>Ahora vamos a ver cómo abrirlo en tu navegador, configurarlo y dejarlo al 100% listo para usar.</p>
+        </div>
+        <a href="post-instalacion.html" class="btn btn-primary btn-lg">
+          Ir al Paso 2: Post-Instalación y Ajustes →
         </a>
-
-        <a href="post-instalacion.html" class="nav-card-btn" style="text-align: right; border-color: var(--pve-orange);">
-          <span class="nav-direction-label" style="color: var(--pve-orange);">Siguiente Módulo →</span>
-          <span class="nav-target-title">2. Post-Instalación & Scripts</span>
-        </a>
-      </nav>
+      </div>
 
     </main>
   </div>
 
-  <!-- =========================================================================
-       Footer Institucional
-       ========================================================================= -->
+  <!-- Modal para agrandar imágenes (Lightbox) -->
+  <div id="imageModal" class="image-modal" aria-hidden="true">
+    <span class="modal-close" id="modalClose">&times;</span>
+    <img class="modal-content" id="modalImg" alt="Vista ampliada">
+    <div id="modalCaption" class="modal-caption"></div>
+  </div>
+
+  <!-- Pie de Página -->
   <footer class="site-footer">
-    <div class="footer-content">
-      <div class="footer-brand">
-        <div class="brand-wrapper" style="margin-bottom: 0.75rem;">
-          <div class="brand-logo-icon">PVE</div>
-          <div class="brand-info">
-            <span class="brand-title">PROXMOX VE // DOCS</span>
-            <span class="brand-subtitle">INFRAESTRUCTURA CPIC</span>
-          </div>
-        </div>
-        <p class="footer-desc">
-          Documentación técnica y manual operativo del nodo de virtualización <code>srv</code>. Desarrollado bajo especificaciones de ingeniería rigurosa, trazabilidad de cambios y cero relleno.
-        </p>
-      </div>
-
-      <div class="footer-links-group">
-        <div class="footer-links-title">Secciones del Manual</div>
-        <a href="index.html">Página de Inicio</a>
-        <a href="instalacion.html">1. Instalación Bare-Metal</a>
-        <a href="post-instalacion.html">2. Post-Instalación & Scripts</a>
-        <a href="arquitectura.html">3. Arquitectura IEEE 42010</a>
-      </div>
-
-      <div class="footer-links-group">
-        <div class="footer-links-title">Infraestructura del Nodo</div>
-        <a href="https://10.2.0.208:8006/" target="_blank" rel="noopener">Consola Web PVE (8006)</a>
-        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener">Repositorio GitHub</a>
-        <a href="https://pve.proxmox.com/pve-docs/" target="_blank" rel="noopener">Documentación Oficial PVE</a>
-        <a href="https://community-scripts.github.io/ProxmoxVE/" target="_blank" rel="noopener">Community Helper-Scripts</a>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <div>© 2026 Infraestructura CPIC / ADSO — Nodo <code>srv.adso.cpic</code> (PVE 8.2.2).</div>
-      <div>Normas ISO/IEC/IEEE 29148 & IEEE 42010 — Roles: <code>@docs</code> & <code>@frontend</code></div>
+    <div class="container footer-content">
+      <p>Guía abierta y gratuita de Proxmox VE — Diseñada para aprender fácil y sin enredos.</p>
+      <p class="footer-links">
+        <a href="index.html">Inicio</a> •
+        <a href="instalacion.html">Instalación</a> •
+        <a href="post-instalacion.html">Post-Instalación</a> •
+        <a href="conceptos.html">Conceptos</a> •
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
+      </p>
     </div>
   </footer>
 

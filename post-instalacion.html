@@ -1,777 +1,407 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Post-Instalación & Optimización Standalone — Proxmox VE 8.2.2</title>
-  <meta name="description" content="Procedimiento operativo de post-instalación de Proxmox VE 8.2.2: repositorios deb822, pve-no-subscription, supresión de Subscription Nag y optimización standalone para el nodo srv.">
+  <title>Primeros Pasos Post-Instalación — Guía Fácil de Proxmox VE</title>
+  <meta name="description" content="Aprende a configurar Proxmox VE después de instalarlo: acceder por navegador, actualizar repositorios y dejarlo listo para usar gratis.">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e57000'/><path d='M25 50 L50 25 L75 50 L50 75 Z' fill='%23ffffff'/></svg>">
-  <script src="js/mermaid.min.js"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖥️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 </head>
 <body>
 
-  <!-- =========================================================================
-       Encabezado Principal
-       ========================================================================= -->
+  <!-- Navegación Superior -->
   <header class="site-header">
-    <div class="header-container">
-      <a href="index.html" class="brand-wrapper" aria-label="Ir a inicio">
-        <div class="brand-logo-icon">PVE</div>
-        <div class="brand-info">
-          <span class="brand-title">PROXMOX VE // DOCS</span>
-          <span class="brand-subtitle">
-            INFRAESTRUCTURA CPIC <span class="brand-badge">v8.2.2</span>
-          </span>
-        </div>
+    <div class="header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-badge">PVE</span>
+        <span class="brand-text">Guía <strong>Proxmox</strong></span>
       </a>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
-        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <line x1="3" y1="12" x2="21" y2="12"></line>
-          <line x1="3" y1="6" x2="21" y2="6"></line>
-          <line x1="3" y1="18" x2="21" y2="18"></line>
-        </svg>
-      </button>
-
-      <nav>
-        <ul class="nav-links" id="navLinks">
-          <li><a href="index.html" class="nav-link">Inicio</a></li>
-          <li><a href="instalacion.html" class="nav-link">1. Instalación Bare-Metal</a></li>
-          <li><a href="post-instalacion.html" class="nav-link active">2. Post-Instalación</a></li>
-          <li><a href="arquitectura.html" class="nav-link">3. Arquitectura IEEE 42010</a></li>
-        </ul>
+      <nav class="nav-menu" id="navMenu">
+        <a href="index.html" class="nav-link">Inicio</a>
+        <a href="instalacion.html" class="nav-link">1. Instalación</a>
+        <a href="post-instalacion.html" class="nav-link active">2. Post-Instalación</a>
+        <a href="conceptos.html" class="nav-link">3. Conceptos Básicos</a>
       </nav>
 
       <div class="header-actions">
-        <button class="btn-icon" id="themeToggle" aria-label="Cambiar tema"></button>
-        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer" class="btn-github" aria-label="Repositorio GitHub">
-          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
-          </svg>
-          <span>GitHub</span>
+        <button id="themeToggle" class="theme-btn" title="Cambiar tema claro/oscuro" aria-label="Cambiar tema">
+          <span class="theme-icon">🌙</span>
+        </button>
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer" class="btn btn-github">
+          GitHub
         </a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Abrir menú">
+          ☰
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- =========================================================================
-       Layout de Documentación con Sidebar
-       ========================================================================= -->
-  <div class="doc-layout">
-
-    <!-- Sidebar de Navegación Sticky -->
+  <!-- Contenedor Principal -->
+  <div class="doc-layout container">
+    
+    <!-- Barra Lateral -->
     <aside class="doc-sidebar">
-      <div class="sidebar-heading">Índice del Módulo</div>
-      <ul class="sidebar-nav">
-        <li class="sidebar-nav-item"><a href="#metadatos">1. Metadatos Normativos</a></li>
-        <li class="sidebar-nav-item"><a href="#flujo-secuencia">Ciclo de Post-Instalación</a></li>
-        <li class="sidebar-nav-item"><a href="#fase-1">Parte 1: Acceso Web GUI</a></li>
-        <li class="sidebar-nav-item"><a href="#fase-2">Parte 2: Consola Shell Web</a></li>
-        <li class="sidebar-nav-item"><a href="#fase-3">Parte 3: Helper-Scripts</a></li>
-        <li class="sidebar-nav-item"><a href="#fase-4">Parte 4: Repositorios deb822</a></li>
-        <li class="sidebar-nav-item"><a href="#fase-5">Parte 5: Ajustes Standalone</a></li>
-        <li class="sidebar-nav-item"><a href="#fase-6">Parte 6: Reinicio y Auditoría</a></li>
-        <li class="sidebar-nav-item"><a href="#matriz-verificacion">Matriz de Trazabilidad</a></li>
-      </ul>
+      <div class="sidebar-sticky">
+        <h4 class="sidebar-title">Primeros Pasos</h4>
+        <nav class="sidebar-nav">
+          <a href="#paso-1-web" class="sidebar-link active">1. Entrar por Navegador</a>
+          <a href="#paso-2-aviso" class="sidebar-link">2. Aviso de Suscripción</a>
+          <a href="#paso-3-consola" class="sidebar-link">3. Abrir la Consola</a>
+          <a href="#paso-4-script" class="sidebar-link">4. Script de Ayuda</a>
+          <a href="#paso-5-ajustes" class="sidebar-link">5. Ajustes y Opciones</a>
+          <a href="#paso-6-listo" class="sidebar-link">6. Servidor Listo</a>
+        </nav>
 
-      <div class="sidebar-progress-box">
-        <div class="progress-label">
-          <span>Progreso de Lectura</span>
-          <span id="progressPercent">0%</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="progressBar"></div>
+        <div class="sidebar-card">
+          <h5>💡 Consejo Rápido</h5>
+          <p>No te asustes con la pantalla negra de la consola: el script de ayuda hace todas las configuraciones con solo presionar "Y" (Sí) y "Enter".</p>
         </div>
       </div>
     </aside>
 
     <!-- Contenido Principal -->
-    <main class="doc-content">
+    <main class="doc-main">
       
-      <!-- Breadcrumbs -->
-      <nav class="breadcrumbs" aria-label="Ruta de navegación">
-        <a href="index.html">Inicio</a>
-        <span class="separator">/</span>
-        <span style="color: var(--text-primary); font-weight: 600;">2. Post-Instalación & Optimización</span>
-      </nav>
-
-      <!-- Cabecera del Documento -->
-      <header class="doc-header" id="metadatos">
-        <div class="doc-meta-badges">
-          <span class="badge badge-cyan">SOP-PVE-POST-SRV-002</span>
-          <span class="badge badge-emerald">Línea Base Aprobada</span>
-          <span class="badge badge-orange">ISO/IEC/IEEE 29148:2018</span>
-          <span class="badge badge-amber">Versión 1.0.0</span>
+      <!-- Encabezado -->
+      <div class="doc-header">
+        <div class="breadcrumb">
+          <a href="index.html">Inicio</a> &gt; <span>2. Primeros Pasos Post-Instalación</span>
         </div>
-        <h1 class="doc-title">Procedimiento Operativo de Post-Instalación — Nodo Standalone srv</h1>
-        <p class="doc-subtitle">
-          Configuración avanzada posterior al despliegue base: adopción de sintaxis declarativa deb822 en Debian 12 Bookworm, repositorios comunitarios, remoción del diálogo Subscription Nag y desactivación de HA/Corosync.
+        <h1>Primeros Pasos Después de Instalar Proxmox</h1>
+        <p class="lead-text">
+          Una vez instalado Proxmox, tu servidor ya está encendido y conectado a la red. Ahora aprenderás a entrar desde tu navegador favorito, quitar avisos molestos y dejarlo actualizado de forma gratuita.
         </p>
-      </header>
-
-      <!-- Resumen de Requerimientos y Objetivos -->
-      <div class="callout callout-info" style="margin-bottom: 2.5rem;">
-        <div class="callout-icon">🎯</div>
-        <div class="callout-content">
-          <h4>Objetivos Operativos de la Post-Configuración</h4>
-          <p>
-            1. Saneamiento integral del gestor de paquetes APT sustituyendo el repositorio de suscripción paga por el canal oficial <code>pve-no-subscription</code>.<br>
-            2. Eliminación de sobrecargas de CPU y disco provocadas por los demonios de Alta Disponibilidad (HA) y supervisión de clúster Corosync en un nodo físico individual.<br>
-            3. Aplicación de parches de interfaz para omitir el cuadro modal de falta de suscripción comercial.
-          </p>
-        </div>
       </div>
 
-      <!-- =====================================================================
-           DIAGRAMA DE SECUENCIA: CICLO DE VIDA POST-INSTALACIÓN
-           ===================================================================== -->
-      <section id="flujo-secuencia" style="margin-bottom: 3.5rem;">
-        <h2 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">
-          Diagrama de Secuencia de la Post-Instalación
-        </h2>
-        <div class="mermaid-container">
-          <pre class="mermaid">
-sequenceDiagram
-    autonumber
-    actor Admin as Administrador
-    participant WebGUI as PVE Web GUI (8006/tcp)
-    participant Shell as Bash Shell (srv)
-    participant Script as Helper-Scripts Engine
-    participant APT as APT Manager (deb822)
-    participant Systemd as Gestor Systemd
+      <!-- ========================================== -->
+      <!-- PASO 1: Entrar por Navegador               -->
+      <!-- ========================================== -->
+      <section id="paso-1-web" class="step-card">
+        <div class="step-header">
+          <span class="step-number">1</span>
+          <div>
+            <h2>1. Conectarte a Proxmox desde tu Computador</h2>
+            <span class="badge badge-step">Desde Chrome, Firefox, Edge o Brave</span>
+          </div>
+        </div>
 
-    Admin->>WebGUI: Conexión HTTPS https://10.2.0.208:8006/
-    WebGUI-->>Admin: Muestra Login Prompt (PAM Realm)
-    Admin->>WebGUI: Credenciales root / password
-    WebGUI-->>Admin: Dashboard srv + Modal Subscription Nag
-    Admin->>WebGUI: Abre Shell Integrada (xterm.js)
-    WebGUI->>Shell: Inicia sesión root en /dev/pts
-    Admin->>Shell: Ejecuta comando post-pve-install.sh
-    Shell->>Script: Descarga e invoca script interactivo
-    Script->>APT: Migra a sintaxis modular deb822
-    Script->>APT: Desactiva pve-enterprise (Evita HTTP 401)
-    Script->>APT: Habilita pve-no-subscription
-    Script->>WebGUI: Parchea proxmoxlib.js (Neutraliza Nag)
-    Script->>Systemd: Desactiva pve-ha-crm y pve-ha-lrm
-    Script->>Systemd: Desactiva corosync.service
-    Script->>APT: Ejecuta apt-get update && dist-upgrade
-    Script->>Admin: Solicita Reboot del nodo
-    Admin->>Script: Confirma Reinicio
-    Script->>Systemd: systemctl reboot
-    Note over Shell,Systemd: Reinicio controlado del servidor físico srv
-    Admin->>WebGUI: Reconexión limpia post-reinicio
-          </pre>
+        <div class="step-body">
+          <div class="image-wrapper">
+            <img src="docs/img/pve-post-01-web-login.jpeg" alt="Pantalla de inicio de sesión de Proxmox VE" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Pantalla de inicio de sesión web en https://10.2.0.208:8006/</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Cómo entrar?</h4>
+              <p>Abre el navegador en tu computador personal (conectado a la misma red o WiFi de tu casa) y escribe en la barra de direcciones la IP de tu servidor con <code>:8006</code> al final y con <strong>https://</strong> al inicio:</p>
+              
+              <div class="code-box">
+                <code>https://10.2.0.208:8006</code>
+              </div>
+              <p class="mt-2 text-muted"><em>(Recuerda cambiar 10.2.0.208 por la IP que le hayas puesto a tu servidor, ej. <code>https://192.168.1.50:8006</code>).</em></p>
+            </div>
+
+            <div class="detail-block">
+              <h4>⚠️ ¿Te sale un aviso de "La conexión no es privada"?</h4>
+              <p>
+                <strong>¡Es completamente normal y seguro!</strong> Como tu servidor es nuevo y está en tu propia red local, el navegador te avisa que el certificado de seguridad es propio. 
+              </p>
+              <p>
+                Para entrar, haz clic en el botón que dice <strong>"Configuración avanzada"</strong> y luego en el enlace que dice <strong>"Acceder a tu IP (sitio no seguro)"</strong>.
+              </p>
+            </div>
+
+            <div class="detail-block">
+              <h4>Iniciar Sesión:</h4>
+              <ul class="simple-list">
+                <li><strong>User name (Usuario):</strong> Escribe <code>root</code></li>
+                <li><strong>Password (Contraseña):</strong> La contraseña que creaste durante la instalación (Paso 4).</li>
+                <li><strong>Realm:</strong> Déjalo en <em>Linux PAM standard authentication</em>.</li>
+                <li><strong>Language (Idioma):</strong> Puedes elegir <em>Spanish (Español)</em>.</li>
+              </ul>
+              <p>Haz clic en <strong>"Login"</strong> (Iniciar sesión).</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- =====================================================================
-           PARTE 1: PRIMER ACCESO WEB GUI
-           ===================================================================== -->
-      <article class="step-card" id="fase-1">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">1</div>
-            <div>
-              <h2 class="step-title">Parte 1: Primer Acceso a la Consola Web GUI y Diagnóstico</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Autenticación PAM y Verificación del Nodo</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-orange">REQ-POST-GUI-001</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Desde una estación de administración en el segmento <code>10.2.0.0/23</code>, se abre el navegador e ingresa a <code>https://10.2.0.208:8006/</code>. Se selecciona el realm <strong>Linux PAM standard authentication</strong> con usuario <code>root</code>.
-        </p>
-
-        <!-- Figura Login -->
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-01-web-login.jpeg" alt="Pantalla de inicio de sesión de Proxmox VE 8.2.2">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 1: Pantalla de inicio de sesión administrativo (docs/img/pve-post-01-web-login.jpeg)</span>
-            <span class="figure-caption-meta">Usuario root / Realm PAM</span>
-          </figcaption>
-        </figure>
-
-        <p style="color: var(--text-secondary); margin: 1.5rem 0 1rem;">
-          Al ingresar, la consola gráfica presenta el panel principal del nodo físico <code>srv</code>, mostrando métricas de CPU, memoria RAM y el estado del almacenamiento local.
-        </p>
-
-        <!-- Figura Dashboard -->
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-02-dashboard-srv.jpeg" alt="Dashboard operativo del nodo srv en Proxmox VE">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 2: Dashboard del nodo físico srv con métricas en tiempo real</span>
-            <span class="figure-caption-meta">docs/img/pve-post-02-dashboard-srv.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <p style="color: var(--text-secondary); margin: 1.5rem 0 1rem;">
-          De forma inmediata, Proxmox VE despliega el cuadro modal informando la falta de suscripción comercial activa.
-        </p>
-
-        <!-- Figura Subscription Nag -->
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-02b-subscription-nag-sharp.jpeg" alt="Cuadro de diálogo modal informando ausencia de suscripción comercial">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 3: Modal 'No Valid Subscription' a neutralizar</span>
-            <span class="figure-caption-meta">docs/img/pve-post-02b-subscription-nag-sharp.jpeg</span>
-          </figcaption>
-        </figure>
-      </article>
-
-      <!-- =====================================================================
-           PARTE 2: CONSOLA SHELL WEB
-           ===================================================================== -->
-      <article class="step-card" id="fase-2">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">2</div>
-            <div>
-              <h2 class="step-title">Parte 2: Consola Shell Web y Preparación</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Terminal xterm.js y Catálogo Comunitario</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-cyan">CLI root</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Se accede a la terminal integrada seleccionando el nodo <code>srv</code> en el árbol izquierdo y haciendo clic en <strong>Shell</strong>.
-        </p>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-05b-node-console.jpeg" alt="Apertura de la consola web Shell del nodo srv">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 4: Consola Shell interactiva de superusuario root</span>
-            <span class="figure-caption-meta">docs/img/pve-post-05b-node-console.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <p style="color: var(--text-secondary); margin: 1.5rem 0 1rem;">
-          Se obtiene el comando de post-instalación desde el repositorio centralizado de <em>Proxmox VE Community Helper-Scripts</em>.
-        </p>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-08-helper-script-command.jpeg" alt="Portal oficial de Proxmox VE Helper Scripts">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 5: Consulta del script oficial de post-instalación en community-scripts</span>
-            <span class="figure-caption-meta">docs/img/pve-post-08-helper-script-command.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-09-paste-command-console.jpeg" alt="Pegado del comando en la terminal web">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 6: Pegado del comando en la consola Shell del nodo srv</span>
-            <span class="figure-caption-meta">docs/img/pve-post-09-paste-command-console.jpeg</span>
-          </figcaption>
-        </figure>
-      </article>
-
-      <!-- =====================================================================
-           PARTE 3: EJECUCIÓN DE HELPER SCRIPTS
-           ===================================================================== -->
-      <article class="step-card" id="fase-3">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">3</div>
-            <div>
-              <h2 class="step-title">Parte 3: Ejecución de Proxmox VE Helper Scripts</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Automatización Comunitaria Certificada</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-emerald">Automatizado</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Se ejecuta el comando interactivo descargado vía <code>wget</code> y ejecutado directamente en <code>bash</code>:
-        </p>
-
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <div class="terminal-dots">
-              <span class="dot dot-red"></span>
-              <span class="dot dot-yellow"></span>
-              <span class="dot dot-green"></span>
-            </div>
-            <span class="code-title">root@srv:~# Comando de Post-Instalación Oficial</span>
-            <button class="copy-btn">Copiar Comando</button>
-          </div>
-          <pre class="code-content"><code>bash -c "$(wget -qLO - https://github.com/community-scripts/ProxmoxVE/raw/main/misc/post-pve-install.sh)"</code></pre>
-        </div>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-10-execute-command.jpeg" alt="Ejecución de la instrucción en la terminal Shell">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 7: Disparo de la secuencia de post-instalación en el shell</span>
-            <span class="figure-caption-meta">docs/img/pve-post-10-execute-command.jpeg</span>
-          </figcaption>
-        </figure>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-11-helper-scripts-start.jpeg" alt="Pantalla inicial del asistente Proxmox VE Post Install">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption">
-            <span>Figura 8: Pantalla de inicio del asistente interactivo 'Proxmox VE Post Install'</span>
-            <span class="figure-caption-meta">docs/img/pve-post-11-helper-scripts-start.jpeg</span>
-          </figcaption>
-        </figure>
-      </article>
-
-      <!-- =====================================================================
-           PARTE 4: GESTIÓN DEB822 Y REPOSITORIOS
-           ===================================================================== -->
-      <article class="step-card" id="fase-4">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">4</div>
-            <div>
-              <h2 class="step-title">Parte 4: Gestión deb822 y Repositorios APT</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Estándar Moderno de Fuentes en Debian 12 Bookworm</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-orange">deb822</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          Debian 12 Bookworm y Proxmox VE 8.x incorporan el nuevo estándar <code>deb822</code>, donde cada repositorio se gestiona en bloques estructurados tipo RFC 822 con pares clave-valor dentro de <code>/etc/apt/sources.list.d/*.sources</code>.
-        </p>
-
-        <!-- Diagrama Mermaid de Transformación -->
-        <div class="mermaid-container">
-          <pre class="mermaid">
-graph LR
-    subgraph Origen [Sintaxis Antigua Monolítica]
-        A1["/etc/apt/sources.list<br/>(Líneas planas tradicionales)"]
-        A2["pve-enterprise.list<br/>(Error HTTP 401 sin licencia)"]
-    end
-
-    subgraph Proceso [Saneamiento Helper-Scripts]
-        P1["Comentar componente Enterprise"]
-        P2["Crear /etc/apt/sources.list.d/pve.sources"]
-        P3["Inyectar componente pve-no-subscription"]
-    end
-
-    subgraph Destino [Formato Moderno deb822]
-        D1["pve.sources (deb822)<br/>Suites: bookworm<br/>Components: pve-no-subscription"]
-    end
-
-    Origen --> Proceso
-    Proceso --> Destino
-          </pre>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin: 1.5rem 0;">
+      <!-- ========================================== -->
+      <!-- PASO 2: Aviso de Suscripción               -->
+      <!-- ========================================== -->
+      <section id="paso-2-aviso" class="step-card">
+        <div class="step-header">
+          <span class="step-number">2</span>
           <div>
-            <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Paso 4.1: Migración deb822</h4>
-            <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 0.5rem;">El script detecta Debian Bookworm y solicita confirmar la estructura moderna <code>.sources</code>.</p>
-            <figure class="figure-wrapper">
-              <div class="figure-img-container">
-                <img src="docs/img/pve-post-12-deb822-sources.jpeg" alt="Pregunta interactiva para habilitar deb822">
-              </div>
-              <figcaption class="figure-caption"><span>Figura 9: Adopción deb822 (Yes)</span></figcaption>
-            </figure>
-          </div>
-
-          <div>
-            <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Paso 4.2: Desactivar Repo Enterprise</h4>
-            <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 0.5rem;">Evita bloqueos de red al consultar <code>enterprise.proxmox.com</code> sin llave comercial.</p>
-            <figure class="figure-wrapper">
-              <div class="figure-img-container">
-                <img src="docs/img/pve-post-13-disable-enterprise-repo.jpeg" alt="Pregunta para desactivar el repositorio empresarial">
-              </div>
-              <figcaption class="figure-caption"><span>Figura 10: Inhabilitar Enterprise (Yes)</span></figcaption>
-            </figure>
+            <h2>2. El Aviso de "No Subscription" (Sin suscripción)</h2>
+            <span class="badge badge-step">Aviso normal para usuarios gratuitos</span>
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin: 1.5rem 0;">
-          <div>
-            <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Paso 4.3: Habilitar No-Subscription</h4>
-            <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 0.5rem;">Agrega el canal comunitario libre para recibir actualizaciones continuas de seguridad y kernel.</p>
-            <figure class="figure-wrapper">
-              <div class="figure-img-container">
-                <img src="docs/img/pve-post-14-enable-no-subscription-repo.jpeg" alt="Habilitación del repositorio no-subscription">
+        <div class="step-body">
+          <div class="image-wrapper">
+            <img src="docs/img/pve-post-02b-subscription-nag-sharp.jpeg" alt="Aviso de que no hay suscripción válida en Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Aviso emergente de suscripción al iniciar sesión por primera vez.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Por qué sale este aviso?</h4>
+              <p>
+                Apenas inicias sesión, te saldrá una pequeña ventana que dice: <em>"No valid subscription - You do not have a valid subscription for this server..."</em>.
+              </p>
+              <p>
+                <strong>No te preocupes:</strong> Proxmox es 100% gratuito y de código libre. Ese aviso es simplemente para empresas que compran soporte técnico directo con la compañía Proxmox. Solo haz clic en <strong>"OK"</strong> o <strong>"Aceptar"</strong>. En el paso 4 te enseñaremos cómo quitar este cartelito para siempre.
+              </p>
+            </div>
+
+            <div class="detail-block">
+              <h4>Tu Panel de Control (Dashboard):</h4>
+              <p>Una vez le das aceptar, verás el panel principal donde se muestra el uso de memoria RAM, procesador y disco de tu equipo:</p>
+              <div class="image-wrapper mt-3">
+                <img src="docs/img/pve-post-02-dashboard-srv.jpeg" alt="Panel de control del servidor Proxmox" class="zoomable-image" loading="lazy">
+                <span class="image-caption">📸 Vista general del estado de tu servidor en tiempo real.</span>
               </div>
-              <figcaption class="figure-caption"><span>Figura 11: Activar No-Subscription (Yes)</span></figcaption>
-            </figure>
-          </div>
-
-          <div>
-            <h4 style="color: var(--text-primary); margin-bottom: 0.5rem;">Paso 4.4: Repositorios de Prueba y Ceph</h4>
-            <p style="color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 0.5rem;">Consultas opcionales de <code>pvetest</code> y <code>Ceph</code> (mantener en No para producción estable).</p>
-            <figure class="figure-wrapper">
-              <div class="figure-img-container">
-                <img src="docs/img/pve-post-15-pvetest-repo.jpeg" alt="Consulta del repositorio de pruebas pvetest">
-              </div>
-              <figcaption class="figure-caption"><span>Figura 12: Repositorio pvetest (No)</span></figcaption>
-            </figure>
-          </div>
-        </div>
-
-        <figure class="figure-wrapper" style="max-width: 600px; margin: 1rem auto;">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-16-ceph-repo.jpeg" alt="Consulta del repositorio Ceph">
-          </div>
-          <figcaption class="figure-caption"><span>Figura 13: Repositorio Ceph (No requerido en disco individual)</span></figcaption>
-        </figure>
-      </article>
-
-      <!-- =====================================================================
-           PARTE 5: AJUSTES STANDALONE
-           ===================================================================== -->
-      <article class="step-card" id="fase-5">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">5</div>
-            <div>
-              <h2 class="step-title">Parte 5: Ajustes de Rendimiento para Nodo Standalone</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Supresión de Nag, HA y Quórum Corosync</span>
             </div>
           </div>
-          <div class="step-meta">
-            <span class="badge badge-emerald">ADR-02</span>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 3: Abrir la Consola                   -->
+      <!-- ========================================== -->
+      <section id="paso-3-consola" class="step-card">
+        <div class="step-header">
+          <span class="step-number">3</span>
+          <div>
+            <h2>3. Abrir la Consola de Comandos Web</h2>
+            <span class="badge badge-step">Control directo desde el navegador</span>
           </div>
         </div>
 
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          En una topología de nodo físico único (sin miembros adicionales de clúster), los servicios de alta disponibilidad y el protocolo de mensajería de quórum consumen ciclos de cómputo y accesos I/O innecesarios.
-        </p>
+        <div class="step-body">
+          <div class="image-wrapper">
+            <img src="docs/img/pve-post-05b-node-console.jpeg" alt="Consola de comandos dentro de Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Acceso a la consola web (>_ Consola).</span>
+          </div>
 
-        <!-- Paso 5.1 Nag -->
-        <div style="margin-bottom: 2rem;">
-          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">
-            Paso 5.1: Neutralización del Modal de Suscripción (Subscription Nag)
-          </h3>
-          <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-            El script parchea <code>/usr/share/javascript/proxmox-widget-toolkit/proxmoxlib.js</code> suprimiendo la llamada a <code>Ext.Msg.show</code> que genera el cuadro de advertencia en el login.
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Cómo abrir la consola?</h4>
+              <ol class="simple-list">
+                <li>En la columna izquierda, haz clic en el nombre de tu servidor (en nuestro ejemplo se llama <code>srv</code>).</li>
+                <li>En el menú que se despliega al lado, haz clic en la opción <strong>"&gt;_ Consola"</strong>.</li>
+                <li>Se abrirá una ventana negra con un texto verde que termina en <code>root@servidor:~#</code>. ¡Esa es tu terminal lista para recibir comandos!</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 4: Script de Ayuda                    -->
+      <!-- ========================================== -->
+      <section id="paso-4-script" class="step-card">
+        <div class="step-header">
+          <span class="step-number">4</span>
+          <div>
+            <h2>4. Ejecutar el Script de Ayuda Comunitario</h2>
+            <span class="badge badge-success">¡Hace todo lo difícil por ti!</span>
+          </div>
+        </div>
+
+        <div class="step-body">
+          <p>
+            Existe una herramienta oficial de la comunidad de Proxmox llamada <strong>Proxmox VE Helper-Scripts</strong>. Es un script súper popular y seguro que configura los repositorios gratuitos, quita el cartel de suscripción y optimiza el sistema en 2 minutos.
           </p>
-          <figure class="figure-wrapper">
-            <div class="figure-img-container">
-              <img src="docs/img/pve-post-17-disable-subscription-nag.jpeg" alt="Desactivación de la ventana de advertencia de suscripción">
-              <div class="zoom-overlay-hint">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                <span>Click para ampliar</span>
+
+          <div class="image-wrapper">
+            <img src="docs/img/pve-post-08-helper-script-command.jpeg" alt="Comando del script de ayuda de Proxmox" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Comando de ejecución de Proxmox VE Helper Scripts.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>El comando a ejecutar:</h4>
+              <p>Copia el siguiente comando usando el botón de la derecha:</p>
+              
+              <div class="code-box-copyable">
+                <code id="helperCommand">bash -c "$(curl -fsSL https://community-scripts.github.io/ProxmoxVE/post-pve-install.sh)"</code>
+                <button class="btn btn-sm btn-copy" onclick="copyCode('helperCommand', this)">Copiar Comando</button>
+              </div>
+
+              <p class="mt-3">
+                Ahora vuelve a tu consola de Proxmox, haz <strong>clic derecho</strong> dentro de la pantalla negra y selecciona <strong>"Pegar"</strong> (o presiona <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd>). Luego presiona la tecla <kbd>Enter</kbd>.
+              </p>
+
+              <div class="image-wrapper mt-3">
+                <img src="docs/img/pve-post-09-paste-command-console.jpeg" alt="Pegar comando en la consola" class="zoomable-image" loading="lazy">
+                <span class="image-caption">📸 Menú contextual para pegar el comando dentro de la consola web.</span>
               </div>
             </div>
-            <figcaption class="figure-caption"><span>Figura 14: Confirmar remoción del Subscription Nag (Yes)</span></figcaption>
-          </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 5: Opciones del Script                -->
+      <!-- ========================================== -->
+      <section id="paso-5-ajustes" class="step-card">
+        <div class="step-header">
+          <span class="step-number">5</span>
+          <div>
+            <h2>5. Respuestas Rápidas para el Asistente</h2>
+            <span class="badge badge-step">Preguntas sencillas paso a paso</span>
+          </div>
         </div>
 
-        <!-- Paso 5.2 HA -->
-        <div style="margin-bottom: 2rem;">
-          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">
-            Paso 5.2: Inhabilitación de Demonios de High Availability (pve-ha-crm / pve-ha-lrm)
-          </h3>
-          <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-            Se detienen y enmascaran los servicios <code>pve-ha-crm.service</code> y <code>pve-ha-lrm.service</code>, liberando la sobrecarga periódica del watchdog de clúster.
+        <div class="step-body">
+          <p>
+            Al correr el script, te hará unas pocas preguntas con ventanas azules. Aquí tienes exactamente qué responder:
           </p>
-          <figure class="figure-wrapper">
-            <div class="figure-img-container">
-              <img src="docs/img/pve-post-19-disable-ha.jpeg" alt="Desactivación de servicios de High Availability">
-              <div class="zoom-overlay-hint">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                <span>Click para ampliar</span>
-              </div>
-            </div>
-            <figcaption class="figure-caption"><span>Figura 15: Confirmación de desactivación de HA (Yes)</span></figcaption>
-          </figure>
+
+          <div class="table-responsive">
+            <table class="simple-table">
+              <thead>
+                <tr>
+                  <th>Pregunta del asistente</th>
+                  <th>¿Qué responder?</th>
+                  <th>¿Por qué? (Explicación sencilla)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Start the Proxmox VE Post Install Script?</strong></td>
+                  <td><span class="badge badge-success">y (Sí)</span></td>
+                  <td>Inicia el asistente de configuración.</td>
+                </tr>
+                <tr>
+                  <td><strong>Modern deb822 sources already exist</strong></td>
+                  <td><span class="badge badge-success">&lt;OK&gt;</span></td>
+                  <td>Detecta que Proxmox usa el formato moderno de repositorios. Solo presiona Enter.</td>
+                </tr>
+                <tr>
+                  <td><strong>Disable 'pve-enterprise' repository?</strong></td>
+                  <td><span class="badge badge-success">yes (Sí)</span></td>
+                  <td>Desactiva el repositorio de pago comercial para que no dé errores al actualizar.</td>
+                </tr>
+                <tr>
+                  <td><strong>Add 'pve-no-subscription' repository?</strong></td>
+                  <td><span class="badge badge-success">yes (Sí)</span></td>
+                  <td>Activa las actualizaciones 100% gratuitas oficiales de Proxmox.</td>
+                </tr>
+                <tr>
+                  <td><strong>Disable subscription nag?</strong></td>
+                  <td><span class="badge badge-success">yes (Sí)</span></td>
+                  <td>Quita la ventanita molesta de "No subscription" que salía al iniciar sesión.</td>
+                </tr>
+                <tr>
+                  <td><strong>Disable High Availability (HA)?</strong></td>
+                  <td><span class="badge badge-success">yes (Sí)</span></td>
+                  <td>Si solo tienes un servidor, no necesitas alta disponibilidad. Apagarlo ahorra memoria RAM.</td>
+                </tr>
+                <tr>
+                  <td><strong>Disable Corosync for a Cluster?</strong></td>
+                  <td><span class="badge badge-success">yes (Sí)</span></td>
+                  <td>Evita errores de cluster si estás usando un único servidor independiente.</td>
+                </tr>
+                <tr>
+                  <td><strong>Reboot Proxmox VE now?</strong></td>
+                  <td><span class="badge badge-success">yes (Sí)</span></td>
+                  <td>Reinicia el servidor para aplicar todos los cambios en limpio.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="image-wrapper mt-4">
+            <img src="docs/img/pve-post-14-enable-no-subscription-repo.jpeg" alt="Activar repositorio no-subscription" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Ejemplo: Activando el repositorio gratuito pve-no-subscription.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- PASO 6: Servidor Listo                     -->
+      <!-- ========================================== -->
+      <section id="paso-6-listo" class="step-card">
+        <div class="step-header">
+          <span class="step-number">6</span>
+          <div>
+            <h2>6. ¡Tu Servidor Proxmox está 100% Listo!</h2>
+            <span class="badge badge-success">Misión cumplida</span>
+          </div>
         </div>
 
-        <!-- Paso 5.3 Corosync -->
+        <div class="step-body">
+          <div class="image-wrapper">
+            <img src="docs/img/pve-post-25-post-install-completed.jpeg" alt="Post instalación completada con éxito" class="zoomable-image" loading="lazy">
+            <span class="image-caption">📸 Mensaje final: Completed Post Install Routines con todos los checks verdes.</span>
+          </div>
+
+          <div class="step-details">
+            <div class="detail-block">
+              <h4>¿Qué lograste hasta aquí?</h4>
+              <ul class="simple-list">
+                <li>Instalaste Proxmox VE en un equipo físico de manera exitosa.</li>
+                <li>Entraste a la interfaz web desde tu computador personal.</li>
+                <li>Activaste las actualizaciones automáticas gratuitas de por vida.</li>
+                <li>Eliminaste el aviso comercial molesto.</li>
+                <li>Optimizaste el uso de memoria RAM para un servidor individual.</li>
+              </ul>
+            </div>
+
+            <div class="detail-block">
+              <h4>¿Qué sigue ahora?</h4>
+              <p>
+                Ahora puedes empezar a crear tus propias <strong>Máquinas Virtuales</strong> (por ejemplo instalar Windows 10, Ubuntu Desktop o Debian) o crear <strong>Contenedores</strong> ligeros. 
+              </p>
+              <p>
+                Visita nuestra sección de <strong>Conceptos Básicos</strong> para aprender la diferencia entre una máquina virtual y un contenedor y cuál te conviene más.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navegación final -->
+      <div class="next-step-box">
         <div>
-          <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem;">
-            Paso 5.3: Desactivación de Corosync en Host Individual (ADR-02)
-          </h3>
-          <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-            Se suprime <code>corosync.service</code> para evitar que el sistema entre en estado de quórum degradado o bloqueo de escritura en el sistema de archivos del clúster <code>pmxcfs</code> (<code>/etc/pve/</code>).
-          </p>
-          <figure class="figure-wrapper">
-            <div class="figure-img-container">
-              <img src="docs/img/pve-post-21-corosync-config.jpeg" alt="Desactivación de Corosync en modo standalone">
-              <div class="zoom-overlay-hint">
-                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-                <span>Click para ampliar</span>
-              </div>
-            </div>
-            <figcaption class="figure-caption"><span>Figura 16: Desactivación de Corosync en nodo independiente (Yes)</span></figcaption>
-          </figure>
+          <h3>¿Quieres entender mejor cómo funciona Proxmox?</h3>
+          <p>Conoce qué es una máquina virtual, qué es un contenedor y cómo administrar tu servidor fácilmente.</p>
         </div>
-      </article>
-
-      <!-- =====================================================================
-           PARTE 6: FINALIZACIÓN, REINICIO Y AUDITORÍA
-           ===================================================================== -->
-      <article class="step-card" id="fase-6">
-        <div class="step-card-header">
-          <div class="step-title-wrap">
-            <div class="step-number">6</div>
-            <div>
-              <h2 class="step-title">Parte 6: Finalización, Reinicio y Auditoría CLI</h2>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Verificación de Integridad del Kernel 6.8 PVE</span>
-            </div>
-          </div>
-          <div class="step-meta">
-            <span class="badge badge-emerald">Auditoría Aprobada</span>
-          </div>
-        </div>
-
-        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
-          El asistente ejecuta <code>apt-get dist-upgrade</code> y solicita la confirmación de reinicio del servidor físico para cargar en memoria el kernel y módulos actualizados.
-        </p>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-24-reboot-node-prompt.jpeg" alt="Solicitud de reinicio tras completar la post-instalación">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption"><span>Figura 17: Confirmar reinicio del host físico (Yes)</span></figcaption>
-        </figure>
-
-        <figure class="figure-wrapper">
-          <div class="figure-img-container">
-            <img src="docs/img/pve-post-25-post-install-completed.jpeg" alt="Post-instalación completada con éxito en terminal">
-            <div class="zoom-overlay-hint">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line><line x1="11" y1="8" x2="11" y2="14"></line><line x1="8" y1="11" x2="14" y2="11"></line></svg>
-              <span>Click para ampliar</span>
-            </div>
-          </div>
-          <figcaption class="figure-caption"><span>Figura 18: Confirmación en pantalla del proceso finalizado exitosamente</span></figcaption>
-        </figure>
-
-        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 2rem 0 1rem;">
-          Comandos de Auditoría y Verificación CLI Post-Reinicio
-        </h3>
-
-        <!-- Verificación deb822 -->
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
-            <span class="code-title">1. Verificar estructura deb822 en /etc/apt/sources.list.d/pve.sources</span>
-            <button class="copy-btn">Copiar</button>
-          </div>
-          <pre class="code-content"><code>cat /etc/apt/sources.list.d/pve.sources</code></pre>
-        </div>
-
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
-            <span class="code-title">Salida esperada (Contenido deb822)</span>
-          </div>
-          <pre class="code-content"><code>Types: deb
-URIs: http://download.proxmox.com/debian/pve
-Suites: bookworm
-Components: pve-no-subscription
-Signed-By: /etc/apt/trusted.gpg.d/proxmox-release-bookworm.gpg</code></pre>
-        </div>
-
-        <!-- Verificación Servicios -->
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
-            <span class="code-title">2. Verificar estado inactivo de servicios suprimidos</span>
-            <button class="copy-btn">Copiar</button>
-          </div>
-          <pre class="code-content"><code>systemctl is-active pve-ha-crm pve-ha-lrm corosync</code></pre>
-        </div>
-
-        <!-- Verificación Versión -->
-        <div class="code-block-wrapper">
-          <div class="code-header">
-            <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
-            <span class="code-title">3. Verificar versiones de paquetes del hipervisor</span>
-            <button class="copy-btn">Copiar</button>
-          </div>
-          <pre class="code-content"><code>pveversion -v</code></pre>
-        </div>
-      </article>
-
-      <!-- =====================================================================
-           MATRIZ DE TRAZABILIDAD (ISO 29148)
-           ===================================================================== -->
-      <section id="matriz-verificacion" style="margin-bottom: 3rem;">
-        <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; color: var(--text-primary);">
-          Matriz de Trazabilidad y Verificación (ISO/IEC/IEEE 29148)
-        </h2>
-
-        <div class="table-responsive">
-          <table class="tech-table">
-            <thead>
-              <tr>
-                <th>ID Requerimiento</th>
-                <th>Descripción Técnica</th>
-                <th>Criterio de Aceptación</th>
-                <th>Estado</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>REQ-POST-GUI-001</code></td>
-                <td>Acceso Web GUI en puerto 8006 TLS</td>
-                <td>Presentación de login y dashboard del nodo <code>srv</code></td>
-                <td><span class="badge badge-emerald">Verificado</span></td>
-              </tr>
-              <tr>
-                <td><code>REQ-POST-APT-002</code></td>
-                <td>Migración a sintaxis deb822</td>
-                <td>Archivos <code>.sources</code> formateados en pares clave-valor</td>
-                <td><span class="badge badge-emerald">Verificado</span></td>
-              </tr>
-              <tr>
-                <td><code>REQ-POST-APT-003</code></td>
-                <td>Desactivación de <code>pve-enterprise</code></td>
-                <td>Ejecución de <code>apt-get update</code> sin error HTTP 401</td>
-                <td><span class="badge badge-emerald">Verificado</span></td>
-              </tr>
-              <tr>
-                <td><code>REQ-POST-APT-004</code></td>
-                <td>Habilitación de <code>pve-no-subscription</code></td>
-                <td>Descarga de binarios desde download.proxmox.com</td>
-                <td><span class="badge badge-emerald">Verificado</span></td>
-              </tr>
-              <tr>
-                <td><code>REQ-POST-UI-005</code></td>
-                <td>Supresión del modal Subscription Nag</td>
-                <td>Apertura de sesión web directa sin diálogo modal</td>
-                <td><span class="badge badge-emerald">Verificado</span></td>
-              </tr>
-              <tr>
-                <td><code>REQ-POST-SVC-006</code></td>
-                <td>Desactivación de demonios HA (crm/lrm)</td>
-                <td>Servicios en estado inactivo / dead en systemd</td>
-                <td><span class="badge badge-emerald">Verificado</span></td>
-              </tr>
-              <tr>
-                <td><code>REQ-POST-SVC-007</code></td>
-                <td>Desactivación de Corosync en standalone</td>
-                <td>Daemon inactivo sin degradación de <code>pmxcfs</code></td>
-                <td><span class="badge badge-emerald">Verificado</span></td>
-              </tr>
-              <tr>
-                <td><code>REQ-POST-SYS-008</code></td>
-                <td>Reinicio y verificación del Kernel 6.8</td>
-                <td>Uptime reiniciado y kernel PVE más reciente cargado</td>
-                <td><span class="badge badge-emerald">Verificado</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- =====================================================================
-           Navegación Inferior (Paginación)
-           ===================================================================== -->
-      <nav class="doc-footer-nav" aria-label="Navegación entre módulos">
-        <a href="instalacion.html" class="nav-card-btn">
-          <span class="nav-direction-label">← Módulo Anterior</span>
-          <span class="nav-target-title">1. Instalación Bare-Metal</span>
+        <a href="conceptos.html" class="btn btn-primary btn-lg">
+          Ver Conceptos Básicos →
         </a>
-
-        <a href="arquitectura.html" class="nav-card-btn" style="text-align: right; border-color: var(--pve-orange);">
-          <span class="nav-direction-label" style="color: var(--pve-orange);">Siguiente Módulo →</span>
-          <span class="nav-target-title">3. Arquitectura IEEE 42010</span>
-        </a>
-      </nav>
+      </div>
 
     </main>
   </div>
 
-  <!-- =========================================================================
-       Footer Institucional
-       ========================================================================= -->
+  <!-- Modal para agrandar imágenes (Lightbox) -->
+  <div id="imageModal" class="image-modal" aria-hidden="true">
+    <span class="modal-close" id="modalClose">&times;</span>
+    <img class="modal-content" id="modalImg" alt="Vista ampliada">
+    <div id="modalCaption" class="modal-caption"></div>
+  </div>
+
+  <!-- Pie de Página -->
   <footer class="site-footer">
-    <div class="footer-content">
-      <div class="footer-brand">
-        <div class="brand-wrapper" style="margin-bottom: 0.75rem;">
-          <div class="brand-logo-icon">PVE</div>
-          <div class="brand-info">
-            <span class="brand-title">PROXMOX VE // DOCS</span>
-            <span class="brand-subtitle">INFRAESTRUCTURA CPIC</span>
-          </div>
-        </div>
-        <p class="footer-desc">
-          Documentación técnica y manual operativo del nodo de virtualización <code>srv</code>. Desarrollado bajo especificaciones de ingeniería rigurosa, trazabilidad de cambios y cero relleno.
-        </p>
-      </div>
-
-      <div class="footer-links-group">
-        <div class="footer-links-title">Secciones del Manual</div>
-        <a href="index.html">Página de Inicio</a>
-        <a href="instalacion.html">1. Instalación Bare-Metal</a>
-        <a href="post-instalacion.html">2. Post-Instalación & Scripts</a>
-        <a href="arquitectura.html">3. Arquitectura IEEE 42010</a>
-      </div>
-
-      <div class="footer-links-group">
-        <div class="footer-links-title">Infraestructura del Nodo</div>
-        <a href="https://10.2.0.208:8006/" target="_blank" rel="noopener">Consola Web PVE (8006)</a>
-        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener">Repositorio GitHub</a>
-        <a href="https://pve.proxmox.com/pve-docs/" target="_blank" rel="noopener">Documentación Oficial PVE</a>
-        <a href="https://community-scripts.github.io/ProxmoxVE/" target="_blank" rel="noopener">Community Helper-Scripts</a>
-      </div>
-    </div>
-
-    <div class="footer-bottom">
-      <div>© 2026 Infraestructura CPIC / ADSO — Nodo <code>srv.adso.cpic</code> (PVE 8.2.2).</div>
-      <div>Normas ISO/IEC/IEEE 29148 & IEEE 42010 — Roles: <code>@docs</code> & <code>@frontend</code></div>
+    <div class="container footer-content">
+      <p>Guía abierta y gratuita de Proxmox VE — Diseñada para aprender fácil y sin enredos.</p>
+      <p class="footer-links">
+        <a href="index.html">Inicio</a> •
+        <a href="instalacion.html">Instalación</a> •
+        <a href="post-instalacion.html">Post-Instalación</a> •
+        <a href="conceptos.html">Conceptos</a> •
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
+      </p>
     </div>
   </footer>
 
