@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Descripción de Arquitectura de Sistemas — Proxmox VE 8.2.2 (IEEE 42010)</title>
+  <meta name="description" content="Descripción formal de arquitectura de sistemas bajo ISO/IEC/IEEE 42010:2022 para el nodo de virtualización srv: vistas física, lógica, de red, seguridad y ADRs.">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23e57000'/><path d='M25 50 L50 25 L75 50 L50 75 Z' fill='%23ffffff'/></svg>">
+  <script src="js/mermaid.min.js"></script>
+</head>
+<body>
+
+  <!-- =========================================================================
+       Encabezado Principal
+       ========================================================================= -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="brand-wrapper" aria-label="Ir a inicio">
+        <div class="brand-logo-icon">PVE</div>
+        <div class="brand-info">
+          <span class="brand-title">PROXMOX VE // DOCS</span>
+          <span class="brand-subtitle">
+            INFRAESTRUCTURA CPIC <span class="brand-badge">v8.2.2</span>
+          </span>
+        </div>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html" class="nav-link">Inicio</a></li>
+          <li><a href="instalacion.html" class="nav-link">1. Instalación Bare-Metal</a></li>
+          <li><a href="post-instalacion.html" class="nav-link">2. Post-Instalación</a></li>
+          <li><a href="arquitectura.html" class="nav-link active">3. Arquitectura IEEE 42010</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn-icon" id="themeToggle" aria-label="Cambiar tema"></button>
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener noreferrer" class="btn-github" aria-label="Repositorio GitHub">
+          <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       Layout de Documentación con Sidebar
+       ========================================================================= -->
+  <div class="doc-layout">
+
+    <!-- Sidebar de Navegación Sticky -->
+    <aside class="doc-sidebar">
+      <div class="sidebar-heading">Vistas Arquitectónicas</div>
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-item"><a href="#metadatos">1. Metadatos IEEE 42010</a></li>
+        <li class="sidebar-nav-item"><a href="#stakeholders">2. Stakeholders & Concerns</a></li>
+        <li class="sidebar-nav-item"><a href="#vista-fisica">3. Vista Física (Hardware)</a></li>
+        <li class="sidebar-nav-item"><a href="#vista-logica">4. Vista Lógica & Hipervisión</a></li>
+        <li class="sidebar-nav-item"><a href="#vista-red">5. Vista de Red & vmbr0</a></li>
+        <li class="sidebar-nav-item"><a href="#vista-seguridad">6. Vista de Seguridad & Puertos</a></li>
+        <li class="sidebar-nav-item"><a href="#registros-adr">7. Registros de Decisión (ADR)</a></li>
+        <li class="sidebar-nav-item"><a href="#referencias">8. Referencias Normativas</a></li>
+      </ul>
+
+      <div class="sidebar-progress-box">
+        <div class="progress-label">
+          <span>Progreso de Lectura</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="doc-content">
+      
+      <!-- Breadcrumbs -->
+      <nav class="breadcrumbs" aria-label="Ruta de navegación">
+        <a href="index.html">Inicio</a>
+        <span class="separator">/</span>
+        <span style="color: var(--text-primary); font-weight: 600;">3. Arquitectura IEEE 42010</span>
+      </nav>
+
+      <!-- Cabecera del Documento -->
+      <header class="doc-header" id="metadatos">
+        <div class="doc-meta-badges">
+          <span class="badge badge-emerald">ARCH-PVE-SRV-001</span>
+          <span class="badge badge-cyan">ISO/IEC/IEEE 42010:2022</span>
+          <span class="badge badge-orange">Architecture Description (AD)</span>
+          <span class="badge badge-amber">Versión 1.0.0</span>
+        </div>
+        <h1 class="doc-title">Descripción de Arquitectura de Sistemas — Nodo Base 'srv'</h1>
+        <p class="doc-subtitle">
+          Especificación arquitectónica formal multi-vista para la infraestructura de virtualización Proxmox Virtual Environment 8.2.2 sobre el servidor bare-metal <code>srv.adso.cpic</code>.
+        </p>
+      </header>
+
+      <!-- Ficha de Metadatos del Documento -->
+      <div class="table-responsive" style="margin-bottom: 2.5rem;">
+        <table class="tech-table">
+          <thead>
+            <tr><th>Parámetro</th><th>Valor Especificado</th><th>Referencia Normativa</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Identificador</strong></td>
+              <td><code>ARCH-PVE-SRV-001</code></td>
+              <td>IEEE Std 42010-2011 / ISO/IEC/IEEE 42010:2022</td>
+            </tr>
+            <tr>
+              <td><strong>Sistema de Interés</strong></td>
+              <td>Nodo Físico Base <code>srv</code> (FQDN: <code>srv.adso.cpic</code>)</td>
+              <td>Datacenter de Cómputo CPIC</td>
+            </tr>
+            <tr>
+              <td><strong>Puntos de Vista</strong></td>
+              <td>Físico, Lógico/Hipervisión, Red, Seguridad/Gestión</td>
+              <td>Cláusula 5.4 (Viewpoints & Views)</td>
+            </tr>
+            <tr>
+              <td><strong>Decisiones Clave</strong></td>
+              <td>ADR-01 (ext4), ADR-02 (Standalone no-HA), ADR-03 (/23 & vmbr0)</td>
+              <td>Cláusula 5.7 (Architecture Decision Records)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- =====================================================================
+           2. STAKEHOLDERS Y CONCERNS
+           ===================================================================== -->
+      <section id="stakeholders" class="step-card">
+        <div class="step-card-header">
+          <div class="step-title-wrap">
+            <div class="step-number" style="background: var(--pve-cyan);">1</div>
+            <div>
+              <h2 class="step-title">Interesados y Preocupaciones del Sistema (Stakeholders & Concerns)</h2>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Mapeo de Requisitos Arquitectónicos</span>
+            </div>
+          </div>
+          <div class="step-meta">
+            <span class="badge badge-cyan">IEEE 42010 §5.3</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+          Conforme al estándar IEEE 42010, la arquitectura responde a las preocupaciones técnicas y de negocio de los diferentes actores involucrados en el ciclo de vida del nodo.
+        </p>
+
+        <div class="mermaid-container">
+          <pre class="mermaid">
+mindmap
+  root((Nodo Base srv))
+    Stakeholders
+      Administrador de Infraestructura
+      Arquitecto de Red y Seguridad
+      Ingeniero DevOps / Cargas
+      Auditor de TI
+    Preocupaciones Clave
+      Rendimiento I/O y Computo
+      Aislamiento de Red L2/L3
+      Disponibilidad y Resiliencia
+      Simplicidad Standalone
+      Seguridad Perimetral
+          </pre>
+        </div>
+
+        <div class="table-responsive" style="margin-top: 1.5rem;">
+          <table class="tech-table">
+            <thead>
+              <tr><th>Interesado (Stakeholder)</th><th>Rol y Responsabilidad</th><th>Preocupaciones Principales (Concerns)</th><th>Vista Asociada</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Administrador de Infraestructura</strong></td>
+                <td>Provisión de hardware, almacenamiento, ciclo de vida del hipervisor y mantenimiento.</td>
+                <td>Capacidad de almacenamiento, integridad física de discos, utilización de CPU/RAM y estabilidad del kernel.</td>
+                <td>Vista Física, Vista Lógica</td>
+              </tr>
+              <tr>
+                <td><strong>Arquitecto de Red y Seguridad</strong></td>
+                <td>Diseño de direccionamiento IP, conmutación L2, segmentación y control de acceso.</td>
+                <td>Direccionamiento estático <code>/23</code>, conmutación por puente <code>vmbr0</code>, segmentación VLAN y puertos expuestos.</td>
+                <td>Vista de Red, Vista de Seguridad</td>
+              </tr>
+              <tr>
+                <td><strong>Ingeniero DevOps / Cargas</strong></td>
+                <td>Despliegue de máquinas virtuales (KVM) y contenedores ligeros (LXC).</td>
+                <td>Aislamiento entre tenants, aprovisionamiento ágil, rendimiento de red virtual y templates.</td>
+                <td>Vista Lógica, Vista de Red</td>
+              </tr>
+              <tr>
+                <td><strong>Auditor de TI</strong></td>
+                <td>Verificación de estándares normativos, trazabilidad y licenciamiento.</td>
+                <td>Cumplimiento de estándares ISO/IEC/IEEE, políticas de soporte y registro de eventos.</td>
+                <td>Vistas Globales, ADRs</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           3. VISTA FÍSICA (HARDWARE)
+           ===================================================================== -->
+      <section id="vista-fisica" class="step-card">
+        <div class="step-card-header">
+          <div class="step-title-wrap">
+            <div class="step-number" style="background: var(--pve-orange);">2</div>
+            <div>
+              <h2 class="step-title">Vista Física e Inventario de Hardware (Physical View)</h2>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Buses de Cómputo, Almacenamiento y Conectividad</span>
+            </div>
+          </div>
+          <div class="step-meta">
+            <span class="badge badge-orange">Hardware Bare-Metal</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+          La vista física modela la infraestructura computacional bare-metal del servidor <code>srv</code>, detallando la distribución de buses, unidades de almacenamiento mecánico de 1 TB y controladoras de red de alta densidad.
+        </p>
+
+        <div class="table-responsive">
+          <table class="tech-table">
+            <thead>
+              <tr><th>Componente Físico</th><th>Especificación Nominal</th><th>Función Arquitectónica</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Chasis / Plataforma</strong></td>
+                <td>Servidor Rack Enterprise x86_64</td>
+                <td>Nodo base para computación y virtualización bare-metal.</td>
+              </tr>
+              <tr>
+                <td><strong>Procesador (CPU)</strong></td>
+                <td>x86_64 Multinúcleo con Intel VT-x / AMD-V</td>
+                <td>Extensiones de virtualización por hardware y paginación anidada (EPT).</td>
+              </tr>
+              <tr>
+                <td><strong>Memoria RAM</strong></td>
+                <td>DDR4 ECC Enterprise</td>
+                <td>Memoria de alto rendimiento con corrección de errores.</td>
+              </tr>
+              <tr>
+                <td><strong>Unidad 0 (/dev/sda)</strong></td>
+                <td>HDD 1 TB Enterprise (<code>MM1000GFJTE</code>)</td>
+                <td>Disco del sistema operativo base PVE con formato <code>ext4</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Unidad 1 (/dev/sdb)</strong></td>
+                <td>HDD 1 TB Enterprise (<code>MM1000GFJTE</code>)</td>
+                <td>Unidad secundaria reservada para almacenamiento dedicado de datos/backups.</td>
+              </tr>
+              <tr>
+                <td><strong>Interfaz de Red (nic1)</strong></td>
+                <td>Intel Ethernet Controller (Driver: <code>i40e</code>)</td>
+                <td>MAC: <code>5c:ba:2c:47:a8:a9</code> — Enlace troncal Ethernet hacia el switch central.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 2rem 0 1rem;">
+          Diagrama de Arquitectura Física y Buses de Hardware
+        </h3>
+
+        <div class="mermaid-container">
+          <pre class="mermaid">
+graph TD
+    subgraph ServidorFisico ["Servidor Bare-Metal: srv (srv.adso.cpic)"]
+        subgraph Computo ["Cómputo Central"]
+            CPU["Procesador x86_64<br/>(Virtualización Intel VT-x / AMD-V)"]
+            RAM["Memoria Principal RAM<br/>(DDR4 ECC Enterprise)"]
+            PCH["Chipset / Controladora Central (PCH)"]
+            CPU <--> RAM
+            CPU <--> PCH
+        end
+
+        subgraph Almacenamiento ["Almacenamiento Físico Enterprise"]
+            SATA_SAS["Controlador SATA/SAS (6 Gbps)"]
+            PCH <-->|Bus DMI / PCIe| SATA_SAS
+            
+            SDA["/dev/sda (1 TB HDD Enterprise)<br/>Modelo: MM1000GFJTE<br/>Particiones SO: ext4 / PVE System"]
+            SDB["/dev/sdb (1 TB HDD Enterprise)<br/>Modelo: MM1000GFJTE<br/>Almacenamiento Secundario / Datos"]
+            
+            SATA_SAS -->|Canal 0| SDA
+            SATA_SAS -->|Canal 1| SDB
+        end
+
+        subgraph Conectividad ["Comunicaciones y Red Física"]
+            NIC_INTEL["Controlador de Red Intel Enterprise<br/>Driver Kernel: i40e"]
+            PCH <-->|Bus PCIe| NIC_INTEL
+            
+            PORT1["Puerto Físico: nic1<br/>MAC: 5c:ba:2c:47:a8:a9<br/>10/40 GbE Capable"]
+            NIC_INTEL --- PORT1
+        end
+    end
+
+    SW_RACK["Switch de Datacenter / Núcleo de Distribución"]
+    PORT1 <-->|Cable UTP/Fibra Ethernet| SW_RACK
+          </pre>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           4. VISTA LÓGICA (SOFTWARE)
+           ===================================================================== -->
+      <section id="vista-logica" class="step-card">
+        <div class="step-card-header">
+          <div class="step-title-wrap">
+            <div class="step-number" style="background: var(--pve-emerald);">3</div>
+            <div>
+              <h2 class="step-title">Vista Lógica y de Hipervisión (Logical View)</h2>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Demonios del Plano de Control y Aislamiento de Cargas</span>
+            </div>
+          </div>
+          <div class="step-meta">
+            <span class="badge badge-emerald">QEMU/KVM & LXC</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+          Descompone las capas de software, subsistemas del kernel y demonios de control que integran la plataforma de virtualización Proxmox VE 8.2.2 sobre Debian 12 Bookworm.
+        </p>
+
+        <ul style="color: var(--text-secondary); margin: 0 0 1.5rem 1.5rem; line-height: 1.8;">
+          <li><strong>QEMU-KVM (<code>qm</code>):</strong> Hipervisor de virtualización completa asistida por hardware para sistemas operativos heterogéneos (Linux, Windows, BSD).</li>
+          <li><strong>LXC Containers (<code>pct</code>):</strong> Virtualización ligera a nivel de SO basada en cgroups v2, namespaces y seccomp, maximizando la densidad de empaquetado.</li>
+          <li><strong>pmxcfs (<code>/etc/pve/</code>):</strong> Sistema de archivos en memoria FUSE respaldado en base de datos SQLite para configuraciones locales replicadas.</li>
+          <li><strong>pveproxy & pvedaemon:</strong> Proxy inverso seguro HTTPS en puerto 8006 y motor de API REST para operaciones privilegiadas.</li>
+          <li><strong>Almacenamiento Lógico:</strong> Directorio <code>local</code> (ext4 en <code>/var/lib/vz</code>) para ISOs/backups y pool <code>local-lvm</code> (LVM-Thin) para volúmenes de disco de VMs.</li>
+        </ul>
+
+        <div class="mermaid-container">
+          <pre class="mermaid">
+graph TD
+    subgraph EspacioUsuario ["Espacio de Usuario (User Space)"]
+        subgraph Clientes ["Interfaces de Acceso y Gestión"]
+            GUI["Navegador Web (HTTPS 8006)"]
+            CLI["Consola CLI (pvesh, qm, pct)"]
+            API_CLI["Automatización / REST API"]
+        end
+
+        subgraph DemoniosPVE ["Demonios del Plano de Control PVE"]
+            PVEPROXY["pveproxy (Servidor Web TLS / Reverse Proxy)"]
+            PVEDAEMON["pvedaemon (PVE REST API Engine)"]
+            PVESTATD["pvestatd (Monitor de Recursos y RRD)"]
+            PMXCFS["pmxcfs (/etc/pve/ FUSE File System)"]
+        end
+
+        GUI <-->|TLS 8006| PVEPROXY
+        API_CLI <-->|REST API| PVEPROXY
+        CLI <--> PVEDAEMON
+        PVEPROXY <--> PVEDAEMON
+        PVEDAEMON <--> PMXCFS
+        PVESTATD --> PMXCFS
+    end
+
+    subgraph CargasDeTrabajo ["Cargas de Trabajo Virtualizadas"]
+        VM1["Máquina Virtual KVM<br/>(QEMU Full Virtualization)"]
+        CT1["Contenedor LXC<br/>(Linux Container OS-Level)"]
+    end
+
+    subgraph KernelPVE ["Kernel Space: Debian 12 Bookworm (Linux 6.8 Enterprise PVE)"]
+        KVM_MOD["Módulo KVM (kvm_intel / kvm_amd)"]
+        LXC_SUBSYS["Namespaces, cgroups v2, Seccomp"]
+        NET_SUBSYS["Linux Bridge (bridge.ko), Open vSwitch"]
+        FS_SUBSYS["ext4, LVM, Device Mapper"]
+    end
+
+    subgraph HardwareLayer ["Hardware Bare-Metal"]
+        HW_CPU["CPU (Intel VT-x)"]
+        HW_NIC["NIC nic1 (i40e)"]
+        HW_DSK["HDD /dev/sda & /dev/sdb"]
+    end
+
+    PVEDAEMON -->|qm create / start| VM1
+    PVEDAEMON -->|pct create / start| CT1
+    VM1 --> KVM_MOD
+    CT1 --> LXC_SUBSYS
+    KVM_MOD --> HW_CPU
+    LXC_SUBSYS --> HW_CPU
+    NET_SUBSYS --> HW_NIC
+    FS_SUBSYS --> HW_DSK
+          </pre>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           5. VISTA DE RED (NETWORK)
+           ===================================================================== -->
+      <section id="vista-red" class="step-card">
+        <div class="step-card-header">
+          <div class="step-title-wrap">
+            <div class="step-number" style="background: var(--pve-cyan);">4</div>
+            <div>
+              <h2 class="step-title">Vista de Red y Conectividad (Network View)</h2>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Conmutación Virtual L2 y Direccionamiento L3 /23</span>
+            </div>
+          </div>
+          <div class="step-meta">
+            <span class="badge badge-cyan">Linux Bridge vmbr0</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+          La vista de red detalla el modelo de conmutación virtual mediante el puente de Linux <code>vmbr0</code>, la agregación del puerto físico Intel <code>nic1</code> y el soporte para paso de etiquetas IEEE 802.1Q (VLAN awareness).
+        </p>
+
+        <div class="table-responsive">
+          <table class="tech-table">
+            <thead>
+              <tr><th>Parámetro</th><th>Valor Asignado</th><th>Detalle de Configuración</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Prefijo de Red</strong></td>
+                <td><code>10.2.0.0/23</code></td>
+                <td>Máscara <code>255.255.254.0</code> (510 direcciones IPv4 utilizables).</td>
+              </tr>
+              <tr>
+                <td><strong>Dirección IP del Nodo</strong></td>
+                <td><code>10.2.0.208</code></td>
+                <td>Asignada estáticamente a la interfaz conmutable <code>vmbr0</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Puerta de Enlace (GW)</strong></td>
+                <td><code>10.2.0.1</code></td>
+                <td>Enrutador hacia subredes externas y servicios de Internet.</td>
+              </tr>
+              <tr>
+                <td><strong>Servidor DNS</strong></td>
+                <td><code>190.90.90.90</code></td>
+                <td>Resolución local e institucional.</td>
+              </tr>
+              <tr>
+                <td><strong>Puerto de Puente</strong></td>
+                <td><code>nic1</code></td>
+                <td>Interfaz física Intel unida a <code>vmbr0</code> sin IP propia en el puerto físico.</td>
+              </tr>
+              <tr>
+                <td><strong>VLAN Awareness</strong></td>
+                <td><code>bridge-vlan-aware yes</code></td>
+                <td>Permite asignar tags 802.1Q directos a las interfaces de VMs (<code>tap*</code>) y CTs (<code>veth*</code>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 2rem 0 1rem;">
+          Configuración Declarativa Canónica (/etc/network/interfaces)
+        </h3>
+
+        <div class="code-block-wrapper">
+          <div class="code-header">
+            <div class="terminal-dots"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span></div>
+            <span class="code-title">/etc/network/interfaces</span>
+            <button class="copy-btn">Copiar Archivo</button>
+          </div>
+          <pre class="code-content"><code>auto lo
+iface lo inet loopback
+
+iface nic1 inet manual
+# Interfaz fisica Intel i40e (MAC: 5c:ba:2c:47:a8:a9)
+
+auto vmbr0
+iface vmbr0 inet static
+	address 10.2.0.208/23
+	gateway 10.2.0.1
+	bridge-ports nic1
+	bridge-stp off
+	bridge-fd 0
+	bridge-vlan-aware yes
+	bridge-vids 2-4094
+# Puente virtual principal de gestion y trafico de cargas</code></pre>
+        </div>
+
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 2rem 0 1rem;">
+          Diagrama de Topología y Conmutación de Red
+        </h3>
+
+        <div class="mermaid-container">
+          <pre class="mermaid">
+flowchart TD
+    subgraph RedExterna ["Red de Datacenter (Subred 10.2.0.0/23)"]
+        GW["Puerta de Enlace (Gateway)<br/>IP: 10.2.0.1"]
+        DNS["Servidor DNS Primario<br/>IP: 190.90.90.90"]
+        SwitchCore["Switch Físico L2/L3"]
+        GW <--> SwitchCore
+        DNS <--> SwitchCore
+    end
+
+    subgraph NodoSRV ["Nodo Físico: srv (10.2.0.208/23)"]
+        subgraph CapaFisica ["Capa Física de Red (L1)"]
+            NIC1["Puerto Físico nic1<br/>MAC: 5c:ba:2c:47:a8:a9<br/>Driver: i40e (Intel)"]
+        end
+
+        subgraph CapaPuente ["Capa de Conmutación Virtual L2 (Linux Bridge)"]
+            VMBR0["Linux Bridge: vmbr0<br/>IP de Gestión: 10.2.0.208/23<br/>VLAN-Aware: Habilitado (802.1Q)"]
+            NIC1 --- VMBR0
+        end
+
+        subgraph CapaInterfacesVirtuales ["Interfaces Virtuales de Huéspedes"]
+            TAP0["tap100i0 (vNIC VM 100)"]
+            TAP1["tap101i0 (vNIC VM 101)"]
+            VETH0["veth200i0 (vEth CT 200)"]
+            VMBR0 --- TAP0
+            VMBR0 --- TAP1
+            VMBR0 --- VETH0
+        end
+
+        subgraph CargasInvitadas ["Huéspedes Virtualizados"]
+            VM100["VM 100: KVM Guest<br/>IP: 10.2.0.x / VLAN Trunk"]
+            VM101["VM 101: KVM Guest<br/>IP: 10.2.0.y"]
+            CT200["CT 200: LXC Container<br/>IP: 10.2.0.z"]
+            TAP0 --- VM100
+            TAP1 --- VM101
+            VETH0 --- CT200
+        end
+    end
+
+    SwitchCore <-->|Enlace Troncal Ethernet| NIC1
+          </pre>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           6. VISTA DE SEGURIDAD (SECURITY)
+           ===================================================================== -->
+      <section id="vista-seguridad" class="step-card">
+        <div class="step-card-header">
+          <div class="step-title-wrap">
+            <div class="step-number" style="background: var(--pve-rose);">5</div>
+            <div>
+              <h2 class="step-title">Vista de Seguridad y Gestión (Security View)</h2>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Matriz de Puertos y Control de Acceso RBAC</span>
+            </div>
+          </div>
+          <div class="step-meta">
+            <span class="badge badge-amber">Seguridad Perimetral</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+          Delimita los perímetros de acceso, el modelo de privilegios, los mecanismos de segundo factor (2FA) y la matriz de puertos expuestos por el nodo <code>srv</code>.
+        </p>
+
+        <div class="table-responsive">
+          <table class="tech-table">
+            <thead>
+              <tr><th>Puerto / Protocolo</th><th>Servicio</th><th>Daemon</th><th>Propósito y Función</th><th>Ámbito de Exposición</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>8006/tcp</code></td>
+                <td>HTTPS Web GUI / REST API</td>
+                <td><code>pveproxy</code></td>
+                <td>Consola de gestión gráfica y endpoints API TLS.</td>
+                <td>Red de Gestión (<code>10.2.0.0/23</code>)</td>
+              </tr>
+              <tr>
+                <td><code>22/tcp</code></td>
+                <td>Secure Shell (SSH)</td>
+                <td><code>sshd</code></td>
+                <td>Acceso administrativo por terminal para operaciones directas.</td>
+                <td>Red de Gestión (<code>10.2.0.0/23</code>)</td>
+              </tr>
+              <tr>
+                <td><code>111/tcp,udp</code></td>
+                <td>RPC Portmapper</td>
+                <td><code>rpcbind</code></td>
+                <td>Llamadas a procedimientos remotos (utilizado si se vincula NFS).</td>
+                <td>Localhost / Red Interna</td>
+              </tr>
+              <tr>
+                <td><code>3128/tcp</code></td>
+                <td>SPICE Proxy</td>
+                <td><code>spiceproxy</code></td>
+                <td>Visualización de consola SPICE de baja latencia para VMs.</td>
+                <td>Red de Gestión (<code>10.2.0.0/23</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: var(--text-primary); margin: 2rem 0 1rem;">
+          Diagrama de Seguridad Perimetral y Capas de Autenticación
+        </h3>
+
+        <div class="mermaid-container">
+          <pre class="mermaid">
+flowchart LR
+    subgraph RedGestion ["Zona de Gestión (10.2.0.0/23)"]
+        AdminStation["Estación de Trabajo de Administración"]
+    end
+
+    subgraph PerimetroSeguridad ["Perímetro de Seguridad del Nodo srv"]
+        FW_PVE["Firewall Proxmox VE (iptables / nftables)"]
+        
+        subgraph ServiciosExpuestos ["Servicios de Escucha Autorizados"]
+            PORT_8006["8006/tcp: pveproxy (HTTPS TLS)"]
+            PORT_22["22/tcp: OpenSSH Server"]
+        end
+
+        subgraph CapaAutenticacion ["Capa de Autenticación y Control"]
+            AUTH_PAM["Linux PAM Realm (root)"]
+            AUTH_2FA["Segundo Factor (TOTP / FIDO2)"]
+            RBAC["Motor de Permisos RBAC"]
+        end
+
+        subgraph NucleoGestion ["Núcleo de Gestión"]
+            API["API REST pvedaemon"]
+            FS_PVE["pmxcfs (/etc/pve/)"]
+        end
+    end
+
+    AdminStation -->|HTTPS 8006| FW_PVE
+    AdminStation -->|SSH 22| FW_PVE
+    FW_PVE --> PORT_8006
+    FW_PVE --> PORT_22
+    PORT_8006 --> AUTH_PAM
+    PORT_8006 --> AUTH_2FA
+    AUTH_PAM --> RBAC
+    AUTH_2FA --> RBAC
+    RBAC --> API
+    API --> FS_PVE
+          </pre>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           7. REGISTRO DE DECISIONES DE ARQUITECTURA (ADR)
+           ===================================================================== -->
+      <section id="registros-adr" class="step-card">
+        <div class="step-card-header">
+          <div class="step-title-wrap">
+            <div class="step-number" style="background: var(--pve-emerald);">6</div>
+            <div>
+              <h2 class="step-title">Registro de Decisiones de Arquitectura (Architecture Decision Records)</h2>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Justificación de Compromisos (Trade-Offs)</span>
+            </div>
+          </div>
+          <div class="step-meta">
+            <span class="badge badge-emerald">ADR-01 a ADR-03</span>
+          </div>
+        </div>
+
+        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+          Siguiendo el estándar IEEE 42010, se formalizan las decisiones estructurales que gobiernan el diseño de la infraestructura:
+        </p>
+
+        <!-- ADR-01 -->
+        <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--pve-orange);">
+              ADR-01: Selección del Sistema de Archivos ext4 para el SO Base
+            </h3>
+            <span class="badge badge-emerald">Aprobado</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+            <strong>Contexto:</strong> El servidor cuenta con dos discos mecánicos HDD Enterprise de 1 TB (<code>MM1000GFJTE</code>). Se evaluó la implementación de ZFS en espejo (RAID1) frente a <code>ext4</code> sobre LVM.
+          </p>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">
+            <strong>Decisión & Justificación:</strong> Se eligió <code>ext4</code> sobre <code>/dev/sda</code> para el sistema operativo. ZFS en discos magnéticos con cargas concurrentes genera una sobrecarga elevada de IOPS y exige al menos 1 GB de RAM por cada 1 TB para el ARC. El esquema <code>ext4</code> minimiza la latencia, reserva el 100% de la RAM para las máquinas virtuales invitadas y permite utilizar <code>/dev/sdb</code> como almacenamiento de datos desacoplado.
+          </p>
+        </div>
+
+        <!-- ADR-02 -->
+        <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--pve-cyan);">
+              ADR-02: Supresión de Demonios de HA y Quórum en Modo Standalone
+            </h3>
+            <span class="badge badge-emerald">Aprobado</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+            <strong>Contexto:</strong> Proxmox VE activa por defecto los servicios de clúster <code>corosync</code>, <code>pve-ha-crm</code> y <code>pve-ha-lrm</code>.
+          </p>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">
+            <strong>Decisión & Justificación:</strong> En una topología de un solo nodo (<em>single-node standalone</em>), no existe quórum distribuido. Mantener activos los demonios de HA provoca llamadas periódicas innecesarias, escrituras redundantes en disco y el riesgo de que el clúster entre en modo de solo lectura si Corosync reporta pérdida de quórum. Se desactivaron de forma limpia.
+          </p>
+        </div>
+
+        <!-- ADR-03 -->
+        <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+            <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--pve-emerald);">
+              ADR-03: Esquema de Red Plano /23 con Linux Bridge Conmutable
+            </h3>
+            <span class="badge badge-emerald">Aprobado</span>
+          </div>
+          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+            <strong>Contexto:</strong> Conectar hipervisores, almacenamiento SAN/NAS y máquinas virtuales sin complejidad excesiva de enrutamiento interno.
+          </p>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">
+            <strong>Decisión & Justificación:</strong> El prefijo <code>/23</code> unifica 510 direcciones IPv4 útiles (<code>10.2.0.1 - 10.2.1.254</code>). Vincular la tarjeta física <code>nic1</code> al puente virtual <code>vmbr0</code> con <code>bridge-vlan-aware yes</code> permite que las VMs se integren directamente a la subred o aíslen su tráfico mediante etiquetas 802.1Q en el mismo puente.
+          </p>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           8. REFERENCIAS NORMATIVAS
+           ===================================================================== -->
+      <section id="referencias" style="margin-bottom: 3rem;">
+        <h2 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; color: var(--text-primary);">
+          Referencias Normativas
+        </h2>
+        <ul style="color: var(--text-secondary); margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>ISO/IEC/IEEE 42010:2022:</strong> <em>Systems and software engineering — Architecture description</em>.</li>
+          <li><strong>IEEE Std 42010-2011:</strong> <em>Systems and software engineering — Architecture description</em>.</li>
+          <li><strong>Proxmox Server Solutions GmbH:</strong> <em>Proxmox VE 8.2 Architecture and Virtualization Reference</em>.</li>
+        </ul>
+      </section>
+
+      <!-- =====================================================================
+           Navegación Inferior (Paginación)
+           ===================================================================== -->
+      <nav class="doc-footer-nav" aria-label="Navegación entre módulos">
+        <a href="post-instalacion.html" class="nav-card-btn">
+          <span class="nav-direction-label">← Módulo Anterior</span>
+          <span class="nav-target-title">2. Post-Instalación & Scripts</span>
+        </a>
+
+        <a href="index.html" class="nav-card-btn" style="text-align: right; border-color: var(--pve-orange);">
+          <span class="nav-direction-label" style="color: var(--pve-orange);">Volver al Inicio →</span>
+          <span class="nav-target-title">Portada & Ficha Técnica</span>
+        </a>
+      </nav>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       Footer Institucional
+       ========================================================================= -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <div class="brand-wrapper" style="margin-bottom: 0.75rem;">
+          <div class="brand-logo-icon">PVE</div>
+          <div class="brand-info">
+            <span class="brand-title">PROXMOX VE // DOCS</span>
+            <span class="brand-subtitle">INFRAESTRUCTURA CPIC</span>
+          </div>
+        </div>
+        <p class="footer-desc">
+          Documentación técnica y manual operativo del nodo de virtualización <code>srv</code>. Desarrollado bajo especificaciones de ingeniería rigurosa, trazabilidad de cambios y cero relleno.
+        </p>
+      </div>
+
+      <div class="footer-links-group">
+        <div class="footer-links-title">Secciones del Manual</div>
+        <a href="index.html">Página de Inicio</a>
+        <a href="instalacion.html">1. Instalación Bare-Metal</a>
+        <a href="post-instalacion.html">2. Post-Instalación & Scripts</a>
+        <a href="arquitectura.html">3. Arquitectura IEEE 42010</a>
+      </div>
+
+      <div class="footer-links-group">
+        <div class="footer-links-title">Infraestructura del Nodo</div>
+        <a href="https://10.2.0.208:8006/" target="_blank" rel="noopener">Consola Web PVE (8006)</a>
+        <a href="https://github.com/GeronimoGc/proxmox-docs.git" target="_blank" rel="noopener">Repositorio GitHub</a>
+        <a href="https://pve.proxmox.com/pve-docs/" target="_blank" rel="noopener">Documentación Oficial PVE</a>
+        <a href="https://community-scripts.github.io/ProxmoxVE/" target="_blank" rel="noopener">Community Helper-Scripts</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>© 2026 Infraestructura CPIC / ADSO — Nodo <code>srv.adso.cpic</code> (PVE 8.2.2).</div>
+      <div>Normas ISO/IEC/IEEE 29148 & IEEE 42010 — Roles: <code>@docs</code> & <code>@frontend</code></div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
